@@ -1,41 +1,74 @@
+import { payout, forgeCost, oreCost } from '../core/balance.js'
+import { afterClaim, idleReward, requiredXp } from '../core/yield.js'
 import { region, headshots, lords, code, signs } from '../world/model.js'
 import { result } from '../combat/encounter.js'
 import { evo, branches, eff } from '../skills/model.js'
-import { unitFor, worn, locked, valueOfOre } from '../equipment/state.js'
-import { difference, modText } from '../equipment/items.js'
-import { eq, colors, rank, grades, affix, slots } from '../equipment/catalog.js'
-import { details, item, power, nav } from '../character/panel.js'
+import { details, nav } from '../character/panel.js'
 import { comma, timeText, compact } from './format.js'
 import { $, D } from './dom.js'
 import { s } from '../core/save.js'
 import { chest, coin } from './navigation.js'
 import { openSheet } from './dialog.js'
-import { runtime, bagState } from '../core/session.js'
+import { runtime } from '../core/session.js'
 import { daily } from '../core/rewards.js'
 function treasure() {
   daily()
   runtime.page = 7
+  const quickLoot = idleReward(7200, s.stage, s.camp)
   openSheet(
     '远征宝箱',
-    '<div class="row reward">' +
+    '<div class="vault"><div class="vaultTop">' +
       chest +
-      '<div id=live></div></div><p id=killNote></p><div class=note id=latestDrops></div><div class=row><button class=frame onclick="quick()" ' +
+      '<div id="live"></div></div>' +
+      '<div id="xpPreview"></div></div><p id="killNote"></p><div class="note" id="latestDrops"></div>' +
+      '<div class="vaultActions"><button class="frame" onclick="quick()" ' +
       (s.fast ? '' : 'disabled') +
-      '>快速挂机 2 小时 · ' +
+      '>快速挂机 · 2小时<small>今日剩余 ' +
       s.fast +
-      '/2</button><button class=gold onclick="claim()">领取全部</button></div>',
+      ' 次</small></button>' +
+      '<button class="gold" id="collectAll" onclick="claim()">领取全部</button></div>' +
+      '<small class="quickNote">' +
+      (s.fast
+        ? '每次快速挂机　金币 +' + comma(quickLoot.gold) + '　经验 +' + comma(quickLoot.xp)
+        : '今日快速挂机已用完，明日恢复') +
+      '</small>',
   )
   updateChest()
 }
 function updateChest() {
-  $('#live').innerHTML =
-    '金币 <strong>+' + comma(s.bank) + '</strong><br>经验 <strong>+' + comma(s.ex) + '</strong>'
-  $('#killNote').textContent = '在线击败 ' + comma(s.kills) + ' 只　·　离线最多累计 12 小时'
+  const root = $('#live')
+  if (!root) return
+  const key = [s.bank, s.ex, s.lv, s.xp, s.kills, s.drops.join('/')].join(':')
+  if (root.dataset.key === key) return
+  root.dataset.key = key
+  let next = afterClaim(s)
+  root.innerHTML =
+    '<div>金币 <strong>+' +
+    comma(s.bank) +
+    '</strong></div><div>经验 <strong>+' +
+    comma(s.ex) +
+    '</strong></div>'
+  const gain = next.lv - s.lv
+  const total = requiredXp(s.lv)
+  $('#xpPreview').innerHTML =
+    '<div><b>Lv.' +
+    s.lv +
+    '</b><span>' +
+    (gain ? '领取后升至 Lv.' + next.lv : '距升级还差 ' + comma(next.need - next.xp) + ' 经验') +
+    '</span></div><div class="pendingBar"><b style="width:' +
+    Math.min(100, (100 * (s.xp + s.ex)) / total) +
+    '%"></b><i style="width:' +
+    (100 * s.xp) / total +
+    '%"></i></div>'
+  $('#killNote').textContent = '在线击败 ' + comma(s.kills) + ' 只　·　离线收益上限 12 小时'
   $('#latestDrops').textContent = s.drops.length
-    ? '近期入包　' + s.drops.slice(0, 5).join('、') + (s.drops.length > 5 ? ' 等' : '')
+    ? '已入包　' + s.drops.slice(0, 3).join('、') + (s.drops.length > 3 ? ' 等' : '')
     : '装备掉落后会自动放入背包。'
+  $('#collectAll').disabled = !s.bank && !s.ex
+  $('#collectAll').textContent = gain ? '领取并升级' : '领取全部'
 }
 function incomeHtml() {
+  const ready = s.xp + s.ex >= requiredXp(s.lv)
   return (
     '<div>挂机收益 <small>' +
     timeText(s.time) +
@@ -45,7 +78,8 @@ function incomeHtml() {
     compact(s.bank) +
     '</strong></span><span><b>EXP</b> +' +
     compact(s.ex) +
-    '</span></div>'
+    '</span></div>' +
+    (ready ? '<em class="claimLevel">领取可升 ' + (afterClaim(s).lv - s.lv) + ' 级</em>' : '')
   )
 }
 function statInfo(j) {
@@ -63,61 +97,6 @@ function statInfo(j) {
           })
           .join('')
       : '<p>' + txt + '</p>',
-  )
-}
-function gearCompare() {
-  let j = bagState.selected,
-    k = eq[j][1],
-    a = s.gear[k],
-    d = difference(j)
-  function entry(x, label) {
-    return (
-      '<div class=row>' +
-      item(x) +
-      '<div class=grow><strong style="color:' +
-      colors[rank[x]] +
-      '">' +
-      eq[x][0] +
-      '</strong><br><small>' +
-      grades[rank[x]] +
-      ' · ' +
-      affix[k] +
-      ' +' +
-      eq[x][2] +
-      unitFor(k) +
-      '<br>' +
-      modText(x) +
-      '</small></div><small>' +
-      label +
-      '</small></div>'
-    )
-  }
-  openSheet(
-    slots[k] + '对比',
-    entry(a, '已穿戴') +
-      (a !== j ? entry(j, '已选中') : '') +
-      '<div class=note>' +
-      (a !== j
-        ? '战力　' +
-          comma(power()) +
-          ' → ' +
-          comma(power() + d) +
-          '　<span class="' +
-          (d >= 0 ? 'up' : 'down') +
-          '">' +
-          (d >= 0 ? '+' : '') +
-          d +
-          '</span><br>'
-        : '') +
-      (worn(j)
-        ? '穿戴中的装备不可分解'
-        : locked(j)
-          ? '装备已锁定，解锁后可分解'
-          : '分解可得 ' + valueOfOre(j) + ' 铁矿石') +
-      '</div>' +
-      (a === j
-        ? ''
-        : '<button class=gold onclick="equip(' + k + ',' + j + ')">穿戴选中装备</button>'),
   )
 }
 function skillHint(i, l) {
@@ -164,10 +143,17 @@ function resultPanel() {
   runtime.page = 8
   let r = result,
     z = region(r.stage),
+    reward = payout(r.stage, true),
     fail =
-      r.elapsed >= 60
-        ? '时间耗尽，先强化武器或换用高伤害技能。'
-        : '试试铁卫，或在重击预警时施放森之守护。'
+      afterClaim(s).lv > s.lv
+        ? '先领宝箱升至 Lv.' + afterClaim(s).lv + '，再来挑战。'
+        : s.gold >= forgeCost(s.forge) || s.stock[0] >= oreCost(s.forge)
+          ? '营地可强化武器至 +' + (s.forge + 1) + '，攻击 +24。'
+          : s.gold + s.bank >= forgeCost(s.forge)
+            ? '领取宝箱后可强化武器至 +' + (s.forge + 1) + '。'
+            : r.elapsed >= 60
+              ? '时间耗尽，试试换用高伤害技能。'
+              : '重击前施放森之守护，或换用铁卫。'
   D.innerHTML =
     '<center><h3>✦ ' +
     (r.win ? '讨伐成功' : '挑战失败') +
@@ -187,11 +173,15 @@ function resultPanel() {
     (r.win
       ? '<div class=note><strong>' +
         r.loot +
-        '</strong><br>晶石 +5 已到账<br>金币 +600、经验 +600 已存入宝箱</div><p>' +
+        '</strong><br>晶石 +5 已到账<br>金币 +' +
+        comma(reward.gold) +
+        '、经验 +' +
+        comma(reward.xp) +
+        ' 已存入宝箱</div><p>' +
         r.notice +
         '</p>'
       : '<div class=note>' + signs[z] + '<br>' + fail + '</div>') +
-    '<button class=gold onclick="continueFight(false)">' +
+    '<p id="restNote">结算期间按离线效率累计收益</p><button class=gold onclick="continueFight(false)">' +
     (r.win ? '继续冒险' : '返回战场') +
     '</button> ' +
     (r.win ? '' : '<button class=frame onclick="continueFight(true)">再次挑战</button>') +
@@ -199,4 +189,4 @@ function resultPanel() {
   D.showModal()
   $('#toast').textContent = ''
 }
-export { skillHint, statInfo, gearCompare, resultPanel, treasure, updateChest, incomeHtml }
+export { skillHint, statInfo, resultPanel, treasure, updateChest, incomeHtml }

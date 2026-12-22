@@ -1,3 +1,4 @@
+import { oreCost } from '../core/balance.js'
 import { goods } from '../equipment/state.js'
 import { cost } from '../equipment/upgrade.js'
 import { atk } from '../character/stats.js'
@@ -173,7 +174,7 @@ function visit(j) {
       ) +
       row(
         '矿石锻造',
-        '消耗 8 铁矿石 · 持有 ' + s.stock[0],
+        '消耗 ' + oreCost(s.forge) + ' 铁矿石 · 持有 ' + s.stock[0],
         '强化',
         'townAct(3)',
         false,

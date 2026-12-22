@@ -383,12 +383,12 @@ const wardrobe = (() => {
     const run = woods.live() || encounter.elapsed < 0.21,
       mode = s.mode,
       id = equipped(),
-      z = woods.read().stride
+      z = woods.stride()
     const rushing = part === '命中',
       hurt = part === '受击',
       down = part === '倒地',
       prep = k === 1
-    let i = down || hurt ? 5 : prep ? 3 : k === 2 ? 4 : run ? (z % 0.5 < 0.235 ? 1 : 2) : 0
+    let i = down || hurt ? 5 : prep ? 3 : k === 2 ? 4 : run ? (z < 0.5 ? 1 : 2) : 0
     let stride = run && !down && !hurt
     let theta =
       i === 3 ? [-0.96, -1.15, -1.38][mode] : i === 4 ? -0.13 : i === 5 ? 0.5 : run ? -0.12 : -0.24
@@ -398,26 +398,40 @@ const wardrobe = (() => {
         (swing?.mode === 2 ? -0.1 : (swing?.mode === 1 ? -1 : 1) * (-0.47 + v * 0.83)) +
         (mode === 1 ? 0.13 : mode === 2 ? -0.12 : 0)
     }
-    if (i === 1 || i === 2) theta += 0.07 * Math.sin(z * Math.PI * 4)
+    if (i === 1 || i === 2) {
+      theta += 0.09 * Math.sin(z * Math.PI * 2)
+      if (a < 0.34 && swing?.spell == null)
+        theta += [0.41, -0.35, 0.04][swing.mode] * (1 - ease((a - 0.15) / 0.19))
+    }
+    if (i === 3 && part === '蓄力') theta *= 0.55 + 0.45 * ease(1 - runtime.hit / 0.19)
     if (!rushing && mode === 2 && i === 0) theta = -0.54
     const p = poseRows[mode][i],
       sc = mode === 2 ? 0.345 : 0.36
     let y = stride
-      ? Math.round(280 + 3.6 * Math.cos((z - 0.19) * Math.PI * 4))
+      ? Math.round(
+          279 + 2.8 * Math.cos((z - 0.19) * Math.PI * 4) + (prep ? 2 : 0) + (i === 4 ? 2 : 0),
+        )
       : 322 - (p[1] + p[3] - 5 - p[5]) * sc
     C.save()
     C.fillStyle = '#13162988'
     C.beginPath()
-    C.ellipse(x, 321, 35, 5, 0, 0, 7)
+    C.ellipse(x, 321, stride ? 29 + (y - 279) * 0.8 : 32, 4.5, 0, 0, 7)
     C.fill()
     if (stride) {
       woods.leg(x - 3, y + 1, z + 0.5, true)
       woods.leg(x + 3, y, z, false)
       if (!reduceFX.matches)
-        for (let n = 0; n < 6; n++) {
-          let q = (z * 2 + n * 0.163) % 1
-          C.fillStyle = n % 2 ? '#edc689aa' : '#fff7ca99'
-          C.fillRect(x - 11 - 55 * q, 321 - 14 * q * ((n % 3) + 1) * 0.5, 6 - 4 * q, 3)
+        for (let n = 0; n < 5; n++) {
+          const u = (z * 2 + 0.22) % 1
+          if (u > 0.78) continue
+          const q = u / 0.78
+          C.fillStyle = n % 2 ? '#d4985ea0' : '#fff1b1af'
+          C.fillRect(
+            Math.round(x - 14 - q * (22 + n * 6)),
+            Math.round(320 - Math.sin(q * Math.PI) * (3 + n * 2)),
+            Math.ceil(5 * (1 - q)),
+            2,
+          )
         }
     }
     if (down) {

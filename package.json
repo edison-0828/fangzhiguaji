@@ -4,14 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "pacing":"node tests/pacing.js",
     "build": "node scripts/build.js",
-    "test": "npm run build && node tests/smoke.js",
+    "test": "npm run build && node --test tests/rewards.js tests/visuals.js && node tests/smoke.js",
     "format": "prettier --write src styles scripts tests",
     "dev": "node --watch-path=src --watch-path=assets --watch-path=styles scripts/build.js"
   },
   "devDependencies": {
     "esbuild": "0.25.12",
-    "prettier": "3.6.2",
-    "playwright": "1.60.0"
+    "playwright": "1.60.0",
+    "prettier": "3.6.2"
   }
 }

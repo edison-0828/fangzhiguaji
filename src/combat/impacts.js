@@ -14,15 +14,21 @@ function phase() {
   return woods.live() ? '奔跑' : '待机'
 }
 function fighterX() {
-  const a = strikeAge(),
-    wind = !runtime.wait && runtime.hit < 0.19 ? sat(1 - runtime.hit / 0.19) : 0
-  let reach = swing ? Math.min(118, (swing.x - 165) * [0.66, 0.54, 0.86, 0.32][swing.mode]) : 0
-  if (swing?.spell != null) reach = [1.9, 0.36, 0, 0, 0.2, 0.04, 2.4, 0][swing.spell] * reach
+  const a = strikeAge()
+  const wind = !runtime.wait && !encounter.dead ? sat(1 - runtime.hit / 0.19) : 0
+  const smooth = (u) => u * u * (3 - 2 * u)
+  let reach = swing
+    ? Math.min(108, Math.max(0, swing.x - 165) * [0.66, 0.54, 0.86, 0.32][swing.mode])
+    : 0
+  if (swing?.spell != null) reach *= [1.85, 0.36, 0, 0, 0.2, 0.04, 2.2, 0.32][swing.spell]
+  // Drive the initial impulse with elapsed time, then respect hit stop during recovery.
+  const elapsed = swing ? runtime.t - swing.t : 1
+  const forward = ease(elapsed / (swing?.mode === 2 ? 0.072 : 0.094))
+  const recover = 1 - smooth(sat((a - 0.06) / 0.24))
+  const recoil = 1 - ease((runtime.t - encounter.hurt) / 0.22)
+  const step = reduceFX.matches ? 0.32 : 1
   return Math.round(
-    96 +
-      reach * (1 - ease((a - 0.075) / 0.26)) -
-      wind * 7 -
-      15 * (1 - sat((runtime.t - encounter.hurt) / 0.24)),
+    96 + step * (reach * forward * recover - 6 * Math.sin(Math.PI * wind) - 12 * recoil),
   )
 }
 function impact(m, n, c, kind) {
@@ -31,16 +37,7 @@ function impact(m, n, c, kind) {
   m.kick = crit ? 17 : kind === 'other' ? 3 : 8
   const tone = c || '#fff4d9',
     y = m.b ? 169 : m.k === 3 ? 197 : 241
-  let lane =
-    runtime.fx.filter(
-      (f) => f.v != null && (m.b ? f.x > 175 : Math.abs(f.x - m.x) < 46) && runtime.t - f.t < 0.56,
-    ).length % 3
-  pop(
-    n + (crit ? '!' : ''),
-    m.b ? [286, 206, 358][lane] : Math.min(m.x, 344) - lane * 4,
-    m.b ? 182 + lane * 5 : y - lane * 25,
-    tone,
-  )
+  pop(n + (crit ? '!' : ''), Math.min(352, m.x), y, tone)
   runtime.fx.push({
     t: runtime.t,
     impact: true,

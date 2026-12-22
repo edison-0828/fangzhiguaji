@@ -5,6 +5,8 @@ const skillState = { skillTab: 0, pick: 0 }
 const bagState = {
   category: 0,
   quality: -1,
+  slot: -1,
+  upgrades: false,
   order: 0,
   selected: null,
   batch: false,

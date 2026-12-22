@@ -25,14 +25,20 @@ function modText(j) {
     ? ['锋锐', '坚韧', '精准'][a[0]] + ' · ' + attr[a[0]] + ' +' + a[1] + rollUnit(a[0])
     : '无附加词缀'
 }
+// Evaluate with the real equipment formulas, including class, gems and the crit cap.
+export function previewGear(j, read) {
+  const slot = eq[j][1],
+    previous = s.gear[slot]
+  try {
+    s.gear[slot] = j
+    return read()
+  } finally {
+    s.gear[slot] = previous
+  }
+}
 function difference(j) {
-  let k = eq[j][1],
-    old = s.gear[k],
-    v = power()
-  s.gear[k] = j
-  let delta = power() - v
-  s.gear[k] = old
-  return delta
+  if (s.gear[eq[j][1]] === j) return 0
+  return previewGear(j, power) - power()
 }
 function supply(i) {
   return (

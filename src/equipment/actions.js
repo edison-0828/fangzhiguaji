@@ -1,5 +1,6 @@
+import { oreCost } from '../core/balance.js'
 import { D } from '../ui/dom.js'
-import { modText } from './items.js'
+import { difference, modText } from './items.js'
 import { colors, rank, eq } from './catalog.js'
 import { safeItem, valueOfOre } from './state.js'
 import { paintBag, visibleItems, enterBag } from './bag.js'
@@ -11,7 +12,7 @@ import { toast } from '../ui/feedback.js'
 import { encounter, runtime, bagState } from '../core/session.js'
 function useGood(i) {
   if (encounter.dead) return toast('请等待角色恢复')
-  if (i === 0 && s.stock[i] < 8) return toast('需要 8 铁矿石')
+  if (i === 0 && s.stock[i] < oreCost(s.forge)) return toast('需要 ' + oreCost(s.forge) + ' 铁矿石')
   if (i === 1 && s.hp >= max()) return toast('生命已满')
   if (i % 3 === 2) {
     change(() => {
@@ -25,7 +26,7 @@ function useGood(i) {
   if (!s.stock[i]) return
   if (i === 0) {
     change(() => {
-      s.stock[0] -= 8
+      s.stock[0] -= oreCost(s.forge)
       s.forge++
     })
     return
@@ -44,9 +45,13 @@ function startBatch() {
   bagState.marked.clear()
   paintBag()
 }
-function bulkSelect() {
+function lowGear(j) {
+  return rank[j] < 3 && difference(j) <= 0
+}
+function bulkSelect(all = false) {
   let ids = visibleItems().filter(safeItem)
-  bagState.marked = new Set(ids.every((j) => bagState.marked.has(j)) ? [] : ids)
+  bagState.marked = new Set(all === null ? [] : all ? ids : ids.filter(lowGear))
+  if (all === false && !bagState.marked.size) toast('没有符合条件的低阶装备')
   paintBag()
 }
 function confirmSalvage() {
@@ -68,7 +73,11 @@ function confirmSalvage() {
             '</small></div>',
         )
         .join('') +
-      '</div><p>获得 ' +
+      '</div>' +
+      (bagState.review.some((j) => !lowGear(j))
+        ? '<p class=down>所选包含史诗、传说或可提升战力的装备。</p>'
+        : '') +
+      '<p>获得 ' +
       n +
       ' 铁矿石。分解后无法恢复。</p><div class=pflex><button class=frame onclick="D.close()">取消</button><button class=gold onclick="salvage()">确认分解</button></div>',
   )

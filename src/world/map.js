@@ -1,3 +1,4 @@
+import { payout } from '../core/balance.js'
 import { item } from '../character/panel.js'
 import { supply } from '../equipment/items.js'
 import { hud } from '../ui/hud.js'
@@ -119,9 +120,9 @@ function paintMap() {
     (locked
       ? '尚未解锁<br>通关 ' + code(mapState.destination - 1) + ' 后开放'
       : '每只怪物<br>金币 +' +
-        (32 + 6 * mapState.destination) +
+        payout(mapState.destination).gold +
         '　经验 +' +
-        (55 + 5 * mapState.destination)) +
+        payout(mapState.destination).xp) +
     '</small><button class="' +
     (locked ? 'frame' : 'gold') +
     '" onclick="' +

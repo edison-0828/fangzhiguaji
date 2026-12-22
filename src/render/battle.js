@@ -1,4 +1,5 @@
-import { drawFeedback } from './numbers.js'
+import { lightStage, foreground } from './atmosphere.js'
+import { drawFeedback, drawHits } from './numbers.js'
 import { regionalUnit } from '../world/monsters.js'
 import { max } from '../character/stats.js'
 import { s } from '../core/save.js'
@@ -29,8 +30,14 @@ function drawBars() {
     C.fillStyle = '#622338'
     C.fillRect(x - 24, y + 2, 48, 3)
     C.fillStyle = hero ? '#55eeaf' : '#ff5441'
-    C.fillRect(x - 24, y + 2, 48 * v, 3)
+    const fill = Math.round(48 * v)
+    C.fillRect(x - 24, y + 2, fill, 3)
+    C.fillStyle = hero ? '#bdffdd' : '#ffb483'
+    C.fillRect(x - 24, y + 2, fill, 1)
+    C.fillStyle = '#1a102c66'
+    for (let j = 1; j < 4; j++) C.fillRect(x - 24 + 12 * j, y + 2, 1, 3)
   }
+  drawFeedback(combatBars)
   combatBars.length = 0
 }
 function draw() {
@@ -47,33 +54,8 @@ function draw() {
   C.imageSmoothingEnabled = false
   cameraKick()
   woods.landscape()
-  let dark = (1 - Math.cos(runtime.t * 0.033)) * 0.29,
-    rain = area() === 0 && runtime.t % 100 > 72
-  C.fillStyle = 'rgba(12,19,87,' + (dark + (rain ? 0.17 : 0)) + ')'
-  C.fillRect(0, 0, 400, 400)
-  for (let i = 0; i < 38; i++) {
-    let x = (i * 73 + 16 * Math.sin(runtime.t * 0.7 + i) + 400) % 400,
-      y = (i * 37 + runtime.t * 11) % 374
-    C.fillStyle = 'rgba(255,253,136,' + (0.48 + 0.46 * Math.sin(runtime.t * 2 + i)) + ')'
-    C.fillRect(x, y, 2, 2)
-    if (area()) {
-      C.fillStyle = ['', '#85ebff', '#bcabff', '#ffac38', '#f1fcff'][area()]
-      C.fillRect(x, area() === 3 ? 374 - y : y, area() === 4 ? 3 : 2, 3)
-    } else if (i % 4 == 0) {
-      C.fillStyle = i % 8 ? '#ffa538' : '#bde657'
-      C.fillRect(x, y, 5, 2)
-      C.fillRect(x + 2, y - 2, 4, 2)
-    }
-    if (rain) {
-      C.fillStyle = '#cef1ff99'
-      C.fillRect(
-        (i * 53 - ((runtime.t * 40) % 400) + 400) % 400,
-        (i * 37 + runtime.t * 310) % 400,
-        1,
-        11,
-      )
-    }
-  }
+  const distance = woods.read().distance
+  lightStage(area(), distance)
   function unit(k, x, h, v, barY, pose = -1) {
     let r = rects[k],
       w = (h * r[2]) / r[3],
@@ -178,8 +160,9 @@ function draw() {
 
   grove.attackFX()
   paintMagic(magic, X, true, pose < 0 ? k : -1)
+  drawHits()
+  foreground(area(), distance)
   drawBars()
-  drawFeedback()
   if (result && !grove.active()) motion.settled = true
 }
 

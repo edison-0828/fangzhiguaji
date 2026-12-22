@@ -1,3 +1,5 @@
+import { expandLegacyBag } from './core/balance.js'
+import { afterClaim } from './core/yield.js'
 import { panel } from './ui/pages.js'
 import { frame } from './core/loop.js'
 import { hud } from './ui/hud.js'
@@ -76,11 +78,20 @@ if (!s.copies) {
   })
   if (!s.total && !worn(4)) s.mods[4] = [0, 6]
 }
+expandLegacyBag(s)
+// Reconcile only earned XP. Unclaimed chest rewards remain in the chest.
+const earned = afterClaim({ ...s, ex: 0 })
+if (earned.lv > s.lv) {
+  if (s.hp > 0) s.hp += (earned.lv - s.lv) * 100
+  s.lv = earned.lv
+  s.xp = earned.xp
+}
 for (let j of s.bag) restoreCopy(j)
 $('#bagname').innerHTML = supply(6) + '冒险背包'
 if (!s.hp) s.hp = max()
 s.drops ??= []
 s.kills ??= 0
+s.huntKills ??= s.total
 $('#loot').innerHTML = chest + '<div id=income></div>'
 document.querySelectorAll('section button').forEach((a, i) => {
   if (i > 3) return

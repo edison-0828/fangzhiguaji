@@ -1,7 +1,8 @@
+import { oreCost } from '../core/balance.js'
 import { goods } from '../equipment/state.js'
 import { forgeNotice } from '../character/panel.js'
 import { s } from '../core/save.js'
-import { cost } from '../equipment/upgrade.js'
+import { cost, forgeShortfall } from '../equipment/upgrade.js'
 import {
   accrue,
   towerFee,
@@ -30,18 +31,18 @@ function townDone(msg) {
 }
 function townAct(i) {
   accrue()
-  let pay = [towerFee(), mineFee(), cost(), 8, 10][i]
+  let pay = [towerFee(), mineFee(), cost(), oreCost(s.forge), 10][i]
   if ((i === 0 && home.tower >= 5) || (i === 1 && home.mine >= 6)) return
   if (i < 3) {
-    if (s.gold < pay) return toast('金币不足')
+    if (s.gold < pay) return toast(i === 2 ? forgeShortfall() : '金币不足')
     s.gold -= pay
   }
   if (i === 0) home.tower++
   if (i === 1) home.mine++
   if (i === 2) s.forge++
   if (i === 3) {
-    if (s.stock[0] < 8) return toast('铁矿石不足')
-    s.stock[0] -= 8
+    if (s.stock[0] < pay) return toast('还差 ' + (pay - s.stock[0]) + ' 铁矿石')
+    s.stock[0] -= pay
     s.forge++
   }
   if (i === 4) {

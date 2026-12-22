@@ -1,0 +1,238 @@
+/* Battle readiness */
+#boss.gold.preparing:not(.fighting) {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 1cqw;
+  background: linear-gradient(#374b70 0%, #243459 46%, #192546 47%, #101a33 100%);
+  border: 1px solid #b39862;
+  color: #ffdf96;
+  text-shadow: 0 2px #090e24;
+  box-shadow:
+    0 0 0 2px #060b18,
+    inset 0 0 0 2px #182238,
+    inset 0 0 0 3px #627194;
+  font-size: min(4.15cqw, 2.4cqh);
+  padding: 0 2.5cqw 0 14cqw;
+  white-space: nowrap;
+}
+#boss.preparing small {
+  font-size: min(3.25cqw, 1.95cqh);
+  color: #e2efff;
+  letter-spacing: 0;
+}
+#boss.preparing span:after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 18%;
+  width: 76%;
+  height: 3px;
+  background: linear-gradient(to right, #ffcf63 var(--hunt), #0c142b var(--hunt));
+  box-shadow: 0 1px #69607a;
+}
+#boss.preparing:before,
+#boss.preparing:after {
+  filter: saturate(0.35) brightness(0.85);
+}
+#scene.kingFight #alert.danger {
+  background: linear-gradient(90deg, transparent, #671828ee 20% 80%, transparent);
+  color: #fff2d5;
+}
+#scene.kingFight #alert.blocked {
+  background: linear-gradient(90deg, transparent, #094157ef 20% 80%, transparent);
+  color: #aafff8;
+}
+section button.guardNow {
+  box-shadow:
+    0 0 0 2px #ffe369,
+    0 0 14px #ffd647;
+  z-index: 2;
+}
+section button.guardNow:after,
+section button.guardUp:after {
+  position: absolute;
+  content: '守护';
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  font-size: 3cqw;
+  background: #ffe586;
+  color: #35240a;
+  text-shadow: none;
+  z-index: 3;
+}
+section button.guardUp:after {
+  content: '生效中';
+  background: #a4ffff;
+  color: #112946;
+}
+section button span {
+  font-variant-numeric: tabular-nums;
+  font-size: min(4.5cqw, 2.45cqh);
+}
+#income .payout strong,
+#live strong {
+  color: #ffda73;
+}
+#income .payout span:last-child,
+#live div:last-child strong {
+  color: #91e8ff;
+}
+#loot.levelReady {
+  border-color: #fada7d;
+  box-shadow:
+    inset 0 0 16px #ffb43533,
+    0 0 7px #ffb84b52;
+}
+#loot .claimLevel {
+  position: absolute;
+  left: 3cqw;
+  bottom: 1cqh;
+  font-size: min(3.2cqw, 1.95cqh);
+  font-style: normal;
+  padding: 0.25cqh 1cqw;
+  line-height: 1.2;
+  background: #432334;
+  color: #ffea96;
+  border: 1px solid #ffd871;
+  box-shadow: 0 0 0 2px #181220;
+}
+#income small {
+  font-variant-numeric: tabular-nums;
+}
+#income .payout {
+  white-space: nowrap;
+  font-size: min(3.7cqw, 2.05cqh);
+}
+.vault {
+  position: relative;
+  background:
+    linear-gradient(90deg, #291e45a8, #08152deb 65%),
+    var(--sky) center bottom/cover,
+    #132648;
+  border: 1px solid #a58c61;
+  box-shadow: inset 0 0 0 2px #080f21;
+  padding: 1.4cqh 4cqw;
+}
+.vaultTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3cqw;
+}
+.vaultTop > i {
+  width: min(27cqw, 14cqh) !important;
+  mix-blend-mode: lighten;
+  filter: drop-shadow(0 0 6px #ffbe5155);
+}
+.vaultTop #live {
+  flex: 1;
+  font-size: 3.6cqw;
+}
+#live div,
+#xpPreview > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+}
+#live strong {
+  font-size: 4.3cqw;
+  font-variant-numeric: tabular-nums;
+}
+#xpPreview {
+  font-size: 3.4cqw;
+  margin-top: 0.8cqh;
+  color: #ade9ff;
+}
+#xpPreview b {
+  color: #ffdf92;
+}
+.pendingBar {
+  position: relative;
+  height: 1.2cqh;
+  border: 1px solid #7792b6;
+  background: #08142a;
+  margin: 0.5cqh 0;
+}
+.pendingBar > * {
+  display: block;
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#affffc, #38b3ef 49%, #1b81c3 50%);
+}
+.pendingBar i {
+  background: linear-gradient(#ffe89d, #ffcf4e 49%, #dc832c 50%);
+}
+dialog .vaultActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3cqw;
+}
+dialog .vaultActions button {
+  padding: 1cqh 0;
+  min-height: 44px;
+  font-size: 3.8cqw;
+}
+dialog .vaultActions small,
+.quickNote {
+  display: block;
+  margin-top: 0.45cqh;
+  font-size: 3.1cqw;
+  color: #b3c9e7;
+  text-align: center;
+}
+dialog .vaultActions button:disabled {
+  opacity: 0.58;
+}
+.quickNote {
+  margin-top: 1.2cqh;
+}
+dialog #killNote {
+  text-align: center;
+  font-size: 3.45cqw;
+}
+dialog #latestDrops {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 680px) {
+  dialog:has(.vault) {
+    max-height: 81%;
+  }
+  #loot .claimLevel {
+    font-size: 2.9cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #loot:before,
+  #hall .side:first-of-type:after {
+    animation: none;
+  }
+}
+
+#restNote {
+  color: #a8e6ee;
+  font-size: 3.25cqw;
+  margin: 0.75cqh 0;
+}
+#boss.gold.preparing span {
+  position: static;
+}
+#boss.gold.preparing span:after {
+  bottom: 3px;
+  height: 2px;
+}
+#toast:not(:empty) {
+  max-width: 94cqw;
+  white-space: normal;
+  text-align: center;
+}
+@media (max-height: 680px) {
+  dialog:modal {
+    max-height: 82%;
+  }
+  dialog:modal .summaryLine {
+    margin: 1cqh 0;
+  }
+}

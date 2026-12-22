@@ -1,0 +1,251 @@
+#upgradeHint {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 1cqw 3cqw;
+  color: #a4ffd9;
+  background: linear-gradient(#194453, #0a1b32);
+  border: 1px solid #79c7b2;
+  box-shadow:
+    0 0 0 2px #071125,
+    inset 0 0 0 2px #142939;
+  font-size: 3.45cqw;
+  min-height: 4.4cqh;
+}
+#upgradeHint[hidden] {
+  display: none;
+}
+#hall .side button {
+  position: relative;
+}
+.upgradeable:after,
+.cell .better {
+  content: '↑';
+  position: absolute;
+  right: -4%;
+  top: -4%;
+  left: auto;
+  bottom: auto;
+  width: 5cqw;
+  height: 5cqw;
+  line-height: 5cqw;
+  text-align: center;
+  background: #0c3738;
+  color: #aeffca;
+  font-size: 4.3cqw;
+  font-weight: bold;
+  box-shadow:
+    0 0 0 1px #89e8b7,
+    0 0 0 2px #091929;
+  z-index: 1;
+}
+#cells .cell .better {
+  left: 3%;
+  bottom: 3%;
+  top: auto;
+  right: auto;
+  padding: 0;
+}
+.statIcon {
+  display: inline-block;
+  width: 3.8cqw;
+  height: 3.8cqw;
+  margin-right: 1.3cqw;
+  vertical-align: -0.5cqw;
+  filter: drop-shadow(0 1px #08111f);
+}
+#pack ~ dialog:has(.gearList, .compareTiles, #gearFilter, .forgeBox) {
+  max-height: 81%;
+}
+dialog .up,
+.equippedTag {
+  color: #90ffd0;
+}
+dialog .down {
+  color: #ff9c89;
+}
+.forgeBox,
+.compareTile,
+.currentGear,
+.filterOptions span {
+  border: 1px solid #526988;
+  background: #101f39;
+  box-shadow: inset 0 0 0 2px #09172d;
+  border-radius: 4px;
+}
+.forgeBox {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1cqh;
+  align-items: center;
+  padding: 2.4cqw;
+  border-color: #b78848;
+  color: #ffdb94;
+  background: linear-gradient(120deg, #423140, #192744);
+  margin: 1cqh 0;
+}
+.forgeFoot,
+.gearCount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  grid-column: 1/-1;
+}
+.forgeFoot {
+  border-top: 1px solid #936c485c;
+  padding-top: 0.7cqh;
+}
+.gearCount {
+  margin: 1.3cqh 0;
+  color: #ffe3a6;
+}
+.gearList {
+  max-height: 30cqh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.gearList * {
+  touch-action: pan-y;
+}
+dialog .gearRow {
+  padding: 1cqh 1.5cqw;
+  gap: 2cqw;
+  margin: 0;
+}
+dialog .currentGear {
+  background: linear-gradient(115deg, #163949, #102238);
+  border: 1px solid #467579;
+}
+.gearRow small,
+.forgeBox small,
+.gearCount small,
+.compareTile small {
+  display: block;
+  font-size: 3.15cqw;
+  line-height: 1.55;
+}
+dialog .gearRow .equippedTag {
+  color: #94ffd5;
+  padding: 0 2cqw;
+}
+.gearRow .grow {
+  flex: 1;
+}
+.choice {
+  display: grid;
+  width: 26cqw;
+}
+dialog .choice button,
+dialog .forgeBox button {
+  padding: 0.5cqh 1cqw;
+  font-size: 3.4cqw;
+  min-height: 4.6cqh;
+}
+dialog .choice .seeDiff {
+  font-size: 3.2cqw;
+  padding: 0;
+}
+.compareTiles,
+.gearActions,
+.orderOptions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2cqw;
+  margin-top: 1cqh;
+}
+.compareTile {
+  display: grid;
+  justify-items: center;
+  gap: 0.45cqh;
+  padding: 1.4cqh 0;
+  border-top: 2px solid var(--quality);
+  background: radial-gradient(ellipse at top, #264569, #111f37);
+}
+.compareTile strong {
+  color: var(--quality);
+}
+.compareTile .item {
+  width: min(17cqw, 9cqh);
+  aspect-ratio: 1;
+  height: auto;
+  margin: 0.5cqh auto;
+}
+.compareTile:only-child,
+.gearActions button:only-child {
+  grid-column: 1/-1;
+}
+.deltas > div {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.6fr 1fr 1.2fr;
+  text-align: center;
+  align-items: center;
+  border-bottom: 1px solid #405372;
+  padding: 1.25cqh 0;
+  font-size: 3.5cqw;
+  font-variant-numeric: tabular-nums;
+}
+.deltas > div:first-child {
+  color: #ffdb92;
+  background: #0c182c85;
+  margin-top: 1cqh;
+}
+dialog .compareNote {
+  font-size: 3.25cqw;
+  text-align: center;
+  color: #b4c6df;
+}
+.filterOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5cqw;
+  margin: 1cqh 0 2cqh;
+}
+.filterOptions label {
+  position: relative;
+}
+.filterOptions input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.filterOptions span {
+  display: grid;
+  place-items: center;
+  min-height: 5cqh;
+}
+.filterOptions input:checked + span {
+  background: #3c4253;
+  border-color: #ffda81;
+  box-shadow: inset 0 -3px #ce9a4a;
+}
+.filterOptions input:focus-visible + span {
+  outline: 2px solid white;
+}
+.onlyBetter {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  min-height: 5cqh;
+  color: #acffdc;
+}
+.onlyBetter input {
+  width: 4.6cqw;
+  height: 4.6cqw;
+  accent-color: #78efc2;
+}
+#tools button {
+  font-size: 3.25cqw;
+  padding: 0 0.4cqw;
+}
+#inspect .flex:has(small) button {
+  padding-inline: 1.3cqw;
+}
+#cells .emptymsg button {
+  margin-top: 2cqh;
+}

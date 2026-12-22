@@ -1,3 +1,4 @@
+import { gearCompare } from '../equipment/comparison.js'
 // Public entry points referenced by the HTML templates and button actions.
 import { toast } from './feedback.js'
 import { advanceTime } from '../core/loop.js'
@@ -13,6 +14,8 @@ import {
   chooseItem,
   enterBag,
   filterSet,
+  showUpgrades,
+  setOrder,
   compareItem,
   lockItem,
 } from '../equipment/bag.js'
@@ -51,6 +54,9 @@ import { treasure } from './sheets.js'
 import { mapOpen, chooseRegion, selectRoad, travel } from '../world/map.js'
 import { panel } from './pages.js'
 Object.assign(window, {
+  gearCompare,
+  showUpgrades,
+  setOrder,
   toast,
   settingsPage,
   panel,

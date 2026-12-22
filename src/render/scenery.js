@@ -1,3 +1,4 @@
+import { mist } from './atmosphere.js'
 import { queueBar } from './battle.js'
 import { baseId } from '../equipment/state.js'
 import { extra, atlas, rects } from './atlas.js'
@@ -283,6 +284,7 @@ const woods = (() => {
           0.27,
         )
     }
+    mist(z, d)
     repeat(1080, d * 0.65, (x) => {
       for (let [id, off, h, f] of p.near) dressing(z, id, x + off, 305, h, f)
     })
@@ -304,13 +306,14 @@ const woods = (() => {
       dressing(z, id, x + 44, 426, 75)
       dressing(z, id, x + 494, 417, 51, true)
     })
-    for (let i = 0; i < 22; i++) {
-      let x = mod(i * 137 - d * (0.36 + (i % 5) * 0.21), 427) - 12
-      let y = mod(i * 71 + runtime.t * (z === 4 ? 44 : -26), 350) + 19
-      if (z === 2 && i % 5 === 0) glow(x, y, 11, p.spark, 0.38)
-      C.fillStyle = i % 3 ? p.spark : '#fffbe7'
-      C.fillRect(Math.round(x), Math.round(y), (i % 3) + 1, z === 3 ? 4 : 2)
-    }
+    if (!reduceFX.matches)
+      for (let i = 0; i < 22; i++) {
+        let x = mod(i * 137 - d * (0.36 + (i % 5) * 0.21), 427) - 12
+        let y = mod(i * 71 + runtime.t * (z === 4 ? 44 : -26), 350) + 19
+        if (z === 2 && i % 5 === 0) glow(x, y, 11, p.spark, 0.38)
+        C.fillStyle = i % 3 ? p.spark : '#fffbe7'
+        C.fillRect(Math.round(x), Math.round(y), (i % 3) + 1, z === 3 ? 4 : 2)
+      }
     if (lock > 0.01) {
       C.fillStyle = p.sky
       C.save()
@@ -338,7 +341,8 @@ const woods = (() => {
       prop(0, x + 522, 299, 184)
       prop(1, x + 444, 301, 125, true)
     })
-    C.fillStyle = '#61bfd424'
+    mist(0, d)
+    C.fillStyle = '#61bfd416'
     C.fillRect(-4, -4, 408, 307)
     repeat(1130, d * 0.52, (x) => {
       prop(1, x + 400, 304, 171)
@@ -384,12 +388,12 @@ const woods = (() => {
       x +
       (z < 0.4
         ? 16.6 - z * 83
-        : -16.6 * Math.cos(swing * Math.PI) - 12 * Math.sin(swing * Math.PI * 2))
-    let Y = 314 - 22 * Math.sin(Math.PI * swing) * (1.25 - 0.55 * swing)
+        : -16.6 * Math.cos(swing * Math.PI) - 8 * Math.sin(swing * Math.PI * 2))
+    let Y = 314 - 19 * Math.sin(Math.PI * swing) ** 1.4 * (1.28 - 0.64 * swing)
     let dx = X - x,
       dy = Y - y,
       L = Math.hypot(dx, dy) || 1
-    let bend = Math.sqrt(Math.max(0, 20 * 20 - (L * L) / 4))
+    let bend = Math.sqrt(Math.max(0, 21 * 21 - (L * L) / 4))
     let K = x + dx / 2 + (dy / L) * bend,
       J = y + dy / 2 - (dx / L) * bend
     const line = (c, w, ...p) => {
@@ -428,7 +432,7 @@ const woods = (() => {
     line(base, 9, K, J, K + 1, J)
     line(light, 4, K + 1, J - 2, K + 3, J - 1)
     C.translate(X, Y)
-    C.rotate(Math.sin(swing * Math.PI) * 0.88 - 0.12)
+    C.rotate(Math.sin(swing * Math.PI) * (1.16 - 0.7 * swing) - 0.12)
     line(dark, 10, -1, 2, 8, 3)
     line('#754031', 7, -1, 2, 8, 3)
     line('#c68b54', 3, 0, 0, 8, 1)
@@ -523,6 +527,7 @@ const woods = (() => {
     landscape,
     runner,
     leg,
+    stride: () => cycle,
     read: () => ({
       distance: Math.round(road),
       speed: Math.round(v),

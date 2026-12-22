@@ -1,6 +1,8 @@
+import { afterClaim, idleReward } from './yield.js'
+import { reduceFX } from '../combat/motion.js'
 import { comma } from '../ui/format.js'
 import { panel } from '../ui/pages.js'
-import { need, max } from '../character/stats.js'
+import { max } from '../character/stats.js'
 import { $ } from '../ui/dom.js'
 import { coin } from '../ui/navigation.js'
 import { treasure } from '../ui/sheets.js'
@@ -20,9 +22,9 @@ function quick() {
   daily()
   if (!s.fast) return toast('今日次数已用完')
   s.fast--
-  let n = Math.floor(7200 * 0.16 * (1 + s.camp * 0.1))
-  s.bank += n * (32 + s.stage * 6)
-  s.ex += n * (55 + s.stage * 5)
+  const reward = idleReward(7200, s.stage, s.camp)
+  s.bank += reward.gold
+  s.ex += reward.xp
   save()
   if (runtime.page === 4) visit(4)
   else treasure()
@@ -48,22 +50,21 @@ function fly() {
 
 function claim() {
   if (!s.bank && !s.ex) return toast('击败怪物后领取收益')
-  fly()
+  if (!reduceFX.matches) fly()
   s.kills = 0
   s.drops = []
-  let g = s.bank
+  const { lv, xp } = afterClaim(s)
+  const old = s.lv,
+    g = s.bank,
+    experience = s.ex
   s.gold += g
-  s.xp += s.ex
+  s.lv = lv
+  s.xp = xp
   s.bank = s.ex = s.time = 0
-  let old = s.lv
-  while (s.xp >= need()) {
-    s.xp -= need()
-    s.lv++
-    s.hp = max()
-  }
+  if (lv > old) s.hp = max()
   beep(1350)
   panel(2)
-  toast('金币 +' + comma(g) + (s.lv > old ? ' · 升至 Lv.' + s.lv : ''))
+  toast('金币 +' + comma(g) + ' · 经验 +' + comma(experience) + (lv > old ? ' · Lv.' + lv : ''))
   save()
 }
 

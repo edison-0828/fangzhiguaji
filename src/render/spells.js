@@ -120,29 +120,33 @@ const paintMagic = (() => {
     line(white, 1.5, 0, 0, 0, -len * 0.85)
     g.restore()
   }
-  function wind(x, y, u, p) {
+  function wind(x, y, u, p, front) {
     g.save()
-    g.translate(x - 40 + u * 90, y)
+    g.translate(x - 46 + u * 108, y)
+    if (front) g.globalAlpha *= 0.81
     g.scale(0.95, 0.85)
     g.rotate(-0.48 + u * 0.55)
     for (let j = 0; j < 3; j++) {
+      if (!front && j === 2) continue
       let r = 71 - j * 13
       g.beginPath()
       g.moveTo(-66, -r)
       g.bezierCurveTo(64, -r, 87, r * 0.57, -32, r)
-      g.bezierCurveTo(43, r * 0.45, 34, -r * 0.71, -66, -r)
+      g.bezierCurveTo(front ? 72 : 43, r * 0.46, front ? 48 : 34, -r * 0.8, -66, -r)
       g.fillStyle = [p[0], p[1], white][j]
       g.fill()
     }
     for (let i = 0; i < 8; i++) {
+      if (front && i !== 0 && i !== 7) continue
       let Y = i * 12 - 44,
         X = 22 - 70 * ((u * 2 + i * 0.37) % 1)
       poly(i % 2 ? p[2] : p[1], X, Y, X - 72, Y - 16, X - 10, Y - 6)
     }
     g.restore()
   }
-  function flame(x, y, u, p) {
+  function flame(x, y, u, p, front) {
     for (let j = 0; j < 13; j++) {
+      if (front !== (j % 4 === 0)) continue
       let v = (j * 0.43 + u * 1.65) % 1,
         a = 1.7 + j * 3.1 + v * 8
       let X = x + cos(a) * (19 + v * 40),
@@ -166,6 +170,7 @@ const paintMagic = (() => {
       poly(p[2], X - 4, Y, X + 3, Y - L * 0.55, X + 3, Y, X, Y + 4)
     }
     for (let j = 0; j < 4; j++) {
+      if (front !== (j % 2 === 0)) continue
       let v = (u * 1.7 + j / 4) % 1,
         Y = y - v * 104,
         r = 18 + v * 46
@@ -290,7 +295,7 @@ const paintMagic = (() => {
     ring(0, 0, 78, 18, p[2], 2, 0, front ? 0 : Math.PI, front ? Math.PI : tau)
     g.restore()
   }
-  function effect(f, X, front) {
+  function effect(f, X, front, count) {
     let u = sat((runtime.t - f.t) / f.life),
       p = palettes[f.id],
       list = f.targets
@@ -309,6 +314,13 @@ const paintMagic = (() => {
         let x = m.x,
           y = m.y
         glow(x, y, 79, p[1])
+        if (f.id === 0) wind(x, y + (m.boss ? 12 : -6), u, p, false)
+        if (f.id === 1) flame(x, 313, u, p, false)
+        if (f.id === 5)
+          for (let h = 0; h < 6; h++) {
+            let v = (h * 0.39 + u * 1.9) % 1
+            shard(x + (h - 2.5) * 12 + (1 - v) * 38, 143 + v * 161, 25 + (h % 3) * 9, 0.24, p)
+          }
         if (f.id === 1 || f.id === 3 || f.id === 5)
           rune(x, 313, 42 + 12 * sin(u * Math.PI), p, -u * 4)
         if (f.id === 3)
@@ -321,8 +333,8 @@ const paintMagic = (() => {
       let seed = Math.floor(u * 11)
       for (let j = 0; j < list.length; j++) {
         let { x, y } = list[j]
-        if (f.id === 0) wind(x, y - 6, u, p)
-        if (f.id === 1) flame(x, 313, u, p)
+        if (f.id === 0) wind(x, y + (list[j].boss ? 12 : -6), u, p, true)
+        if (f.id === 1) flame(x, 313, u, p, true)
         if (f.id === 3) verdict(x, y, p, u)
         if (f.id === 4) {
           let prev = list[j - 1]
@@ -334,15 +346,12 @@ const paintMagic = (() => {
           star(x, y, 20 + sin(u * 40) * 6, p[2])
         }
         if (f.id === 5) {
-          for (let h = 0; h < 6; h++) {
-            let v = (h * 0.39 + u * 1.9) % 1
-            shard(x + (h - 2.5) * 12 + (1 - v) * 38, 143 + v * 161, 25 + (h % 3) * 9, 0.24, p)
-          }
           for (let h = -2; h <= 2; h++)
             shard(x + 12 * h, 316, (54 - Math.abs(h) * 10) * ease(u * 4), h * 0.26, p)
         }
+
         if (f.id === 6) claws(x, y, p, u)
-        spark(x, y + 30, p, u, f.path ? 23 : 14, 55, 91)
+        spark(x, y + 30, p, u, reduceFX.matches ? 0 : count > 1 ? 6 : f.path ? 17 : 10, 52, 80)
       }
     }
     g.restore()
@@ -369,8 +378,9 @@ const paintMagic = (() => {
     const current = events[events.length - 1]
     for (let f of events) {
       g.save()
-      if (current !== f) g.globalAlpha *= events.length > 2 ? 0.25 : 0.48
-      effect(f, X, front)
+      if (current !== f) g.globalAlpha *= front ? (events.length > 2 ? 0.24 : 0.38) : 0.63
+      if (front && f.id !== 2) g.globalAlpha *= f.id === 3 || f.id === 7 ? 0.78 : 0.92
+      effect(f, X, front, events.length)
       g.restore()
     }
     if (front && current && pose >= 0 && runtime.t - current.t < 0.34) {

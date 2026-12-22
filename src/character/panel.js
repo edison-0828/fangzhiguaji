@@ -1,9 +1,12 @@
+import { iconForStat } from './stat-icons.js'
+import { unitFor } from '../equipment/state.js'
+import { signed, tone } from '../equipment/comparison.js'
 import { forgeMessage } from '../equipment/progression.js'
 import { panel } from '../ui/pages.js'
 import { beep, toast } from '../ui/feedback.js'
 import { save } from '../core/persistence.js'
 import { encounter, runtime } from '../core/session.js'
-import { cost } from '../equipment/upgrade.js'
+import { cost, forgeShortfall } from '../equipment/upgrade.js'
 import { statInfo } from '../ui/sheets.js'
 import { openSheet } from '../ui/dialog.js'
 import { comma } from '../ui/format.js'
@@ -180,6 +183,7 @@ function props(i) {
           '<button onclick="info(' +
           (j + 6 * i) +
           ')"><em>' +
+          (i === 0 ? iconForStat(j) : '') +
           n +
           '</em><strong>' +
           v +
@@ -211,7 +215,9 @@ function viewRole() {
         (a.innerHTML = (i ? [4, 0, 5, 2] : [3, 1, 6, 7])
           .map(
             (k) =>
-              '<button aria-label="' +
+              '<button data-slot="' +
+              k +
+              '" aria-label="' +
               slots[k] +
               '" onclick="roleSlot(' +
               k +
@@ -224,6 +230,7 @@ function viewRole() {
   let w = s.gear[0]
   $('#equippedName').textContent = eq[w][0] + ' +' + s.forge + '　外观 ›'
   $('#equippedName').style.color = colors[rank[w]]
+  refreshUpgrades()
   props(sub)
   $('#points').textContent = '天赋加点 · ' + points()
   hero()
@@ -234,54 +241,52 @@ function showRole(title, body) {
 function info(j) {
   statInfo(j)
 }
+function refreshUpgrades() {
+  const better = new Set()
+  for (const j of s.bag) if (difference(j) > 0) better.add(eq[j][1])
+  for (const button of document.querySelectorAll('.side button')) {
+    const k = Number(button.dataset.slot)
+    button.classList.toggle('upgradeable', better.has(k))
+    button.title = eq[s.gear[k]][0] + (better.has(k) ? ' · 有更强装备' : '')
+  }
+  const hint = $('#upgradeHint')
+  hint.hidden = !better.size
+  hint.textContent = better.size + ' 个部位可提升 ›'
+}
 function roleSlot(k) {
-  let suffix = [2, 4, 5, 7].includes(k) ? '%' : '',
-    list = s.bag.filter((j) => eq[j][1] == k).sort((a, b) => eq[b][2] - eq[a][2])
+  const active = s.gear[k]
+  const choices = s.bag
+    .filter((j) => eq[j][1] === k && j !== active)
+    .map((id) => ({ id, delta: difference(id) }))
+    .sort((a, b) => b.delta - a.delta || rank[b.id] - rank[a.id])
+  function row({ id, delta }) {
+    const [name, , v] = eq[id],
+      q = rank[id],
+      current = id === active
+    return `<div class="row gearRow ${current ? 'currentGear' : ''}">
+  ${item(id)}
+  <div class="grow"><strong style="color:${colors[q]}">${name}</strong><small>${grades[q]} · ${affix[k]} +${v}${unitFor(k)}</small><small>${modText(id)}</small></div>
+  ${
+    current
+      ? '<small class="equippedTag">穿戴中</small>'
+      : `<div class="choice"><button class="${delta > 0 ? 'gold' : 'frame'}" onclick="equip(${k},${id})">穿戴</button><button class="seeDiff ${tone(delta)}" onclick="gearCompare(${id},true)">对比 ${signed(delta)} ›</button></div>`
+  }
+  </div>`
+  }
+  const forge =
+    k === 0
+      ? `<div class="forgeBox">
+ <div><b>武器栏 +${s.forge} → +${s.forge + 1}</b><small>攻击 ${atk()} → ${atk() + 24}</small></div>
+ <button class="gold" onclick="forgeRole()">强化 · ${comma(cost())} 金币</button>
+ <div class="forgeFoot"><small>${forgeHint()}</small><small>持有 ${comma(s.gold)} 金币</small></div></div>`
+      : ''
   showRole(
     slots[k] + ' · ' + affix[k],
-    list
-      .map((j) => {
-        let [n, , v] = eq[j],
-          delta = difference(j),
-          q = rank[j]
-        return (
-          '<div class=row>' +
-          item(j) +
-          '<div class=grow style="color:' +
-          colors[q] +
-          '">' +
-          n +
-          '<br><small>' +
-          grades[q] +
-          ' · ' +
-          affix[k] +
-          ' +' +
-          v +
-          suffix +
-          '<br>' +
-          modText(j) +
-          '</small></div><button class=frame ' +
-          (s.gear[k] == j
-            ? 'disabled>已穿戴'
-            : 'onclick="equip(' +
-              k +
-              ',' +
-              j +
-              ')">穿戴<br>战力 ' +
-              (delta >= 0 ? '+' : '') +
-              delta) +
-          '</button></div>'
-        )
-      })
-      .join('') +
-      (list.length == 1 ? '<p>继续击败怪物，收集替换装备。</p>' : '') +
-      (k == 0
-        ? '<p>' +
-          forgeHint() +
-          '</p><button class=gold onclick="forgeRole()">强化 +24 攻击　' +
-          cost() +
-          ' 金币</button>'
-        : ''),
+    forge +
+      row({ id: active }) +
+      (choices.length
+        ? `<div class="gearCount">背包装备 · ${choices.length} 件 <small>按战力提升排序</small></div><div class="gearList">${choices.map(row).join('')}</div>`
+        : '<p>背包中暂无可替换的' + slots[k] + '。</p>'),
   )
 }
 function forgeNotice() {
@@ -310,7 +315,7 @@ function change(fn) {
   )
 }
 function forgeRole() {
-  if (s.gold < cost()) return toast('金币不足')
+  if (s.gold < cost()) return toast(forgeShortfall())
   change(() => {
     s.gold -= cost()
     s.forge++
@@ -359,6 +364,7 @@ export {
   points,
   details,
   nav,
+  refreshUpgrades,
   viewRole,
   talents,
   props,

@@ -1,3 +1,4 @@
+import { payout, health } from '../core/balance.js'
 import { toast, beep } from '../ui/feedback.js'
 import { repaint } from '../equipment/bag.js'
 import { drop, slotsUsed } from '../equipment/items.js'
@@ -20,12 +21,12 @@ import { grove } from '../render/bosses.js'
 let mobs = [],
   result = null
 
-function spawn(b = false) {
+function spawn(b = false, nextWave = false) {
   grove.reset()
   resetMotion()
   updateScene()
   mobs = (b ? [8] : [3, s.total % 4 ? 7 : 6]).map((k, i) => {
-    let m = Math.round((b ? 6200 : i ? 790 : 1570) * (1 + 0.18 * (s.stage - 1)))
+    let m = health(s.stage, b, i === 1)
     return {
       k,
       b,
@@ -42,7 +43,8 @@ function spawn(b = false) {
   runtime.e = mobs[0]
   if (b) $('#scene').classList.add('kingFight')
   runtime.hit = 0.65
-  runtime.shield = runtime.wait = encounter.dead = 0
+  if (!nextWave) runtime.shield = 0
+  runtime.wait = encounter.dead = 0
   encounter.elapsed = encounter.taken = 0
   runtime.fx = []
 }
@@ -51,6 +53,7 @@ function pop(v, x, y, c = '#ffe367') {
 }
 function finish(win, loot = '') {
   result = {
+    rest: { seconds: 0, gold: 0, xp: 0 },
     win,
     loot,
     stage: s.stage,
@@ -70,9 +73,9 @@ function showResult() {
 }
 function continueFight(retry) {
   result = null
-  panel(2)
   s.hp = max()
   spawn()
+  panel(2)
   save()
   if (retry) challenge()
 }
@@ -89,8 +92,9 @@ function damage(n, c, m = runtime.e, kind = 'other') {
   quest(m.b)
   s.total++
   s.kills++
-  s.bank += m.b ? 600 : 32 + s.stage * 6
-  s.ex += m.b ? 600 : 55 + s.stage * 5
+  const rewardAmount = payout(s.stage, m.b)
+  s.bank += rewardAmount.gold
+  s.ex += rewardAmount.xp
   s.hp = Math.min(max(), s.hp + 185 + (home.buddy === 1 ? 50 : 0) + (pass(12) ? eff(12) : 0))
   if (m.b) {
     let reward = relicDrop()
@@ -99,10 +103,11 @@ function damage(n, c, m = runtime.e, kind = 'other') {
     return
   }
   s.count = Math.min(5, s.count + 1)
-  if (s.total % 7 == 0)
-    drop([5, 6, 2, 14, 15, 16, 17, 18, 0, 4, 9, 11, 7, 8][Math.floor(s.total / 7 - 1) % 14])
-  if (s.total % 5 === 0) {
-    let i = [0, 1, 4, 0, 3, 2, 5][(s.total / 5 - 1) % 7]
+  s.huntKills++
+  if (s.huntKills % 7 == 0)
+    drop([5, 6, 2, 14, 15, 16, 17, 18, 0, 4, 9, 11, 7, 8][Math.floor(s.huntKills / 7 - 1) % 14])
+  if (s.huntKills % 5 === 0) {
+    let i = [0, 1, 4, 0, 3, 2, 5][(s.huntKills / 5 - 1) % 7]
     if (s.stock[i] || s.socket === i || slotsUsed() < s.capacity) {
       s.stock[i]++
       repaint()

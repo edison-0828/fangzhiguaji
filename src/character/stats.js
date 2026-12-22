@@ -1,3 +1,4 @@
+import { requiredXp } from '../core/yield.js'
 import { pass, eff } from '../skills/model.js'
 import { home } from '../camp/model.js'
 import { bonus } from '../equipment/items.js'
@@ -33,5 +34,5 @@ const stat = (i) => eq[s.gear[i]][2],
         (s.mode == 0 ? 20 : 0) +
         s.talent[2],
     ),
-  need = () => 1800 + (s.lv - 28) * 4200 + (s.lv - 28) ** 2 * 1900
+  need = () => requiredXp(s.lv)
 export { atk, max, stat, crit, need }

@@ -57,6 +57,8 @@ window.render_game_to_text = () =>
         ? {
             category: bagState.category,
             quality: bagState.quality,
+            slot: bagState.slot,
+            upgrades: bagState.upgrades,
             order: bagState.order,
             selected: bagState.selected,
             batch: bagState.batch,

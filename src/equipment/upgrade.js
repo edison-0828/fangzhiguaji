@@ -1,23 +1,16 @@
+import { forgeCost } from '../core/balance.js'
 import { eq } from './catalog.js'
 import { change } from '../character/panel.js'
-import { panel } from '../ui/pages.js'
-import { toast, beep } from '../ui/feedback.js'
 import { s } from '../core/save.js'
 function cost() {
-  return 500 + s.forge * 280
+  return forgeCost(s.forge)
 }
-function upgrade(i) {
-  if (i) {
-    if (s.gems < 10) return toast('晶石不足')
-    s.gems -= 10
-    s.camp++
-  } else {
-    if (s.gold < cost()) return toast('金币不足')
-    s.gold -= cost()
-    s.forge++
-  }
-  panel(4)
-  beep(880)
+export function forgeShortfall() {
+  const missing = cost() - s.gold
+  if (missing <= 0) return ''
+  return s.bank >= missing
+    ? '领取挂机收益后即可强化'
+    : '还差 ' + missing.toLocaleString('en-US') + ' 金币'
 }
 function equip(k, j) {
   change(() => {

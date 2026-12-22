@@ -1,13 +1,16 @@
 import { beginStrike, swing } from '../combat/motion.js'
 import { spellLife } from '../render/spells.js'
-import { beep } from '../ui/feedback.js'
+import { beep, toast } from '../ui/feedback.js'
 import { plan, evo, eff, delay } from './model.js'
 import { mobs, result, pop, damage } from '../combat/encounter.js'
 import { max, atk } from '../character/stats.js'
 import { s } from '../core/save.js'
 import { runtime, encounter } from '../core/session.js'
+function incomingHeavy() {
+  return runtime.e.b && runtime.e.age + runtime.e.a > 4 && runtime.e.a <= 1
+}
 function autoOK(i) {
-  let big = runtime.e.b && runtime.e.age > 3 && runtime.e.a < 1
+  const big = incomingHeavy()
   return (
     !runtime.cool[i] &&
     [
@@ -16,14 +19,36 @@ function autoOK(i) {
       mobs.filter((m) => m.h).length >= 2,
       big,
       false,
-      big || s.hp < max() * 0.65,
+      big || s.hp < max() * (runtime.e.b ? 0.35 : 0.65),
     ][plan().rules[i]]
   )
 }
-function cast(k) {
-  let i = plan().a[k]
-  if (runtime.cool[i] > 0 || runtime.wait || result || encounter.dead || runtime.e.age < 0.35)
+// Let defensive rules interrupt recovery. Attack skills fit between sword swings.
+function autoCast() {
+  if (!s.auto || encounter.held || runtime.wait || result || encounter.dead || runtime.e.age < 0.35)
     return
+  const p = plan(),
+    guard = p.a.indexOf(2)
+  if (guard >= 0 && [3, 5].includes(p.rules[2]) && autoOK(2) && incomingHeavy())
+    return cast(guard, true)
+  if (runtime.hit < 0.23 || (swing && runtime.t - swing.t < 0.32)) return
+  const k = p.order.find((k) => autoOK(p.a[k]))
+  if (k != null) cast(k, true)
+}
+function cast(k, automatic = false) {
+  let i = plan().a[k]
+  if (result) return
+  if (runtime.cool[i] > 0 || runtime.wait || encounter.dead || runtime.e.age < 0.35) {
+    if (!automatic)
+      toast(
+        runtime.cool[i] > 0
+          ? '冷却剩余 ' + Math.ceil(runtime.cool[i] * 10) / 10 + ' 秒'
+          : encounter.dead
+            ? '正在休整'
+            : '敌人还未进入射程',
+      )
+    return
+  }
   let x = evo(i),
     v = eff(i),
     target = runtime.e
@@ -41,7 +66,7 @@ function cast(k) {
   }
   beginStrike(runtime.e, false, true)
   swing.spell = i
-  runtime.hit = 0.88
+  runtime.hit = Math.max(runtime.hit, 0.23)
   for (let m of mobs) {
     if (!m.h) continue
     if (m !== target && (i === 6 || (i === 0 && x !== 1) || (i === 3 && x !== 2))) continue
@@ -74,4 +99,4 @@ function cast(k) {
   }
 }
 
-export { autoOK, cast }
+export { autoCast, cast }

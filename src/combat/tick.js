@@ -1,6 +1,8 @@
-import { autoOK, cast } from '../skills/cast.js'
+import { attackScale } from '../core/balance.js'
+import { accrueRest } from '../core/yield.js'
+import { autoCast } from '../skills/cast.js'
 import { beginStrike } from './motion.js'
-import { fireRatio, plan } from '../skills/model.js'
+import { fireRatio } from '../skills/model.js'
 import { fighterX } from './impacts.js'
 import { armor, speedRate } from '../character/panel.js'
 import { area } from '../world/model.js'
@@ -13,6 +15,7 @@ import { grove } from '../render/bosses.js'
 import { result, finish, spawn, mobs, pop, damage } from './encounter.js'
 function step(d) {
   if (result) {
+    accrueRest(s, result.rest, d / s.speed)
     grove.after(d)
     return
   }
@@ -37,7 +40,7 @@ function step(d) {
   }
   if (runtime.wait) {
     runtime.wait -= d
-    if (runtime.wait <= 0) spawn()
+    if (runtime.wait <= 0) spawn(false, true)
     return
   }
   encounter.elapsed += d
@@ -62,7 +65,7 @@ function step(d) {
           : Math.round(
               (big ? 850 : m.b ? 245 : m.k == 3 ? 100 : 54) *
                 (m.b && area() === 3 && m.h < m.m / 2 ? 1.35 : 1) *
-                (1 + 0.08 * (s.stage - 1)) *
+                attackScale(s.stage) *
                 (1 - armor() / 100),
             )
       s.hp = Math.max(0, s.hp - n)
@@ -102,9 +105,6 @@ function step(d) {
     }
     damage(atk() * (b ? 2 : 1), b ? '#ffdc51' : null, runtime.e, 'sword')
   }
-  if (s.auto && runtime.hit < 0.65 && !encounter.held) {
-    let k = plan().order.find((k) => autoOK(plan().a[k]))
-    if (k != null) cast(k)
-  }
+  autoCast()
 }
 export { step }

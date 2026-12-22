@@ -133,27 +133,70 @@ function scatter(m) {
 }
 function cutTrail(u) {
   const { mode, x, critical } = swing
-  let X = fighterX(),
+  const start = fighterX(),
     tip = x - (x > 320 ? 14 : 23),
-    z = mode === 1 ? -1 : 1
-  let color = critical ? '#ffb21f' : wardrobe.color()
-  wardrobe.trace(u)
+    dir = mode === 1 ? -1 : 1
+  const color = critical ? '#ffb21f' : wardrobe.color()
+  if (!reduceFX.matches) wardrobe.trace(u)
+  const progress = sat(u / 0.25)
+  const reach = wardrobe.edge()
+  const px = reach ? reach[0] : tip - 10,
+    py = reach ? reach[1] : 267
   C.save()
-  C.globalAlpha = 1 - sat(u / 0.25) ** 1.25
-  for (let width of [16, 8, 3]) {
-    C.strokeStyle = width === 16 ? color + '55' : width === 8 ? color : '#ffffed'
-    C.lineWidth = width
+  C.globalAlpha = (reduceFX.matches ? 0.48 : 1) * (1 - progress ** 1.5)
+  // Build the blade trail as narrowing ribbons. The bright edge leads the slash.
+  for (const [width, hue] of [
+    [17, color + '55'],
+    [9, color],
+    [3, '#fffde7'],
+  ]) {
+    C.fillStyle = hue
     C.beginPath()
     if (mode === 2) {
-      C.moveTo(X + 25, 276)
-      C.lineTo(tip + 22, 267)
-      C.lineTo(X + 76, 267)
+      const end = Math.max(px, tip + 16)
+      C.moveTo(start + 13, py + 6)
+      C.lineTo(px - 16, py - width * 0.5)
+      C.lineTo(end + 8, py - 3)
+      C.lineTo(px - 13, py + width * 0.5)
     } else {
-      C.moveTo(X - 16, 266 - z * 68)
-      C.bezierCurveTo(tip + 12, 266 - z * 56, tip + 38, 266 + z * 18, tip - 28, 266 + z * 43)
+      let mid = Math.min(tip + 18, Math.max(px, tip - 12))
+      let y = 268 + dir * (progress * 11 - 6)
+      C.moveTo(start - 9, y - dir * 62)
+      C.bezierCurveTo(mid - 9, y - dir * 51, mid + 29, y + dir * 20, tip - 29, y + dir * 48)
+      C.bezierCurveTo(
+        mid + 29 - width * 1.6,
+        y + dir * 14,
+        mid - 9 - width,
+        y - dir * 47,
+        start - 9,
+        y - dir * 62,
+      )
     }
-    C.stroke()
+    C.fill()
   }
   C.restore()
 }
-export { flecks, paintFoe, scatter, cutTrail, cameraKick, paintHero }
+function contact(f, u) {
+  if (reduceFX.matches || u < 0 || u >= 1) return
+  const radius = (f.crit ? 41 : 27) * ease(u * 2)
+  C.save()
+  C.translate(f.x, f.y)
+  C.globalAlpha = 1 - u * u
+  for (let i = 0; i < (f.crit ? 9 : 6); i++) {
+    const a = i * 2.4 + 0.38
+    const len = radius * (1 - (i % 3) * 0.17)
+    C.save()
+    C.rotate(a)
+    C.fillStyle = i % 2 ? '#fffad6' : f.c
+    C.beginPath()
+    C.moveTo(len * (0.14 + u * 0.6), 0)
+    C.lineTo(len * 0.76, -1.6)
+    C.lineTo(len + 3, 0)
+    C.lineTo(len * 0.76, 1.6)
+    C.fill()
+    C.restore()
+  }
+  C.restore()
+}
+
+export { contact, flecks, paintFoe, scatter, cutTrail, cameraKick, paintHero }
