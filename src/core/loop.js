@@ -7,7 +7,7 @@ import { eq } from '../equipment/catalog.js'
 import { wardrobe } from '../character/wardrobe.js'
 import { power, points, details } from '../character/panel.js'
 import { visibleItems } from '../equipment/bag.js'
-import { plan } from '../skills/model.js'
+import { plan, currentBuild } from '../skills/model.js'
 import { D } from '../ui/dom.js'
 import { regions, area, lord } from '../world/model.js'
 import { tabs, names, modes } from '../ui/navigation.js'
@@ -15,7 +15,7 @@ import { hud } from '../ui/hud.js'
 import { draw } from '../render/battle.js'
 import { s } from './save.js'
 import { step } from '../combat/tick.js'
-import { campState, runtime, mapState, skillState, bagState } from './session.js'
+import { campState, encounter, runtime, mapState, skillState, bagState } from './session.js'
 import { home, accrue, landmarks, mineRate, mineCap, coords } from '../camp/model.js'
 let last = 0,
   ui = 0
@@ -96,11 +96,21 @@ window.render_game_to_text = () =>
     enemy: runtime.e,
     mobs,
     result,
+    combat: encounter.report,
+    synergy: {
+      name: currentBuild()?.name ?? null,
+      resolve: encounter.resolve,
+      slashes: encounter.slashes,
+    },
     cool: runtime.cool,
     shield: runtime.shield,
     wait: runtime.wait,
     coordinates: '400x400 top left, player 96,322 enemies x,322',
   })
+// Offline rewards account for hidden time. Do not tick that interval again on resume.
+document.addEventListener('visibilitychange', () => {
+  last = performance.now()
+})
 function frame(now) {
   if (!document.hidden && now - last >= 30) {
     let d = Math.min(200, now - last)

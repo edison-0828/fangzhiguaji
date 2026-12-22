@@ -1,3 +1,8 @@
+import { crest } from '../ui/insignia.js'
+import { builds } from '../skills/builds.js'
+import { setInfo } from './traits.js'
+import { assess, rating } from './rating.js'
+import { setOf, isPrime } from './items.js'
 import { panel } from '../ui/pages.js'
 import { oreCost } from '../core/balance.js'
 import { save } from '../core/persistence.js'
@@ -7,11 +12,12 @@ import { item, showRole, refreshUpgrades } from '../character/panel.js'
 import { compact } from '../ui/format.js'
 import { coin } from '../ui/navigation.js'
 import { worn, cats, pendingOrder, goods, locked, safeItem, valueOfOre, unitFor } from './state.js'
-import { difference, slotsUsed, supply, modText } from './items.js'
+import { slotsUsed, supply, modText } from './items.js'
 import { rank, grades, eq, colors, slots, affix } from './catalog.js'
 import { s } from '../core/save.js'
 import { D, $ } from '../ui/dom.js'
 import { runtime, bagState, dialogs } from '../core/session.js'
+import { icon } from '../ui/action-icon.js'
 function repaint() {
   if (runtime.page === 0) return refreshUpgrades()
   if (runtime.page !== 1) return
@@ -28,24 +34,28 @@ function enterBag() {
   bagState.marked.clear()
   paintBag()
 }
-function visibleItems() {
-  const scores = new Map()
-  function score(j) {
-    if (!scores.has(j)) scores.set(j, difference(j))
+function ratings() {
+  const scores = new Map(),
+    base = rating()
+  return (j) => {
+    if (!scores.has(j)) scores.set(j, assess(j, base))
     return scores.get(j)
   }
+}
+function visibleItems(score = ratings()) {
   let ids =
     bagState.category < 2
       ? s.bag.filter(
           (j) =>
+            (!bagState.set || setOf(j) === bagState.set) &&
             (bagState.quality < 0 || rank[j] === bagState.quality) &&
             (bagState.slot < 0 || eq[j][1] === bagState.slot) &&
-            (!bagState.upgrades || score(j) > 0),
+            (!bagState.upgrades || score(j).recommended),
         )
       : []
   if (bagState.order === 1) ids.sort((a, b) => rank[b] - rank[a])
   if (bagState.order === 2) ids.reverse()
-  if (bagState.order === 3) ids.sort((a, b) => score(b) - score(a))
+  if (bagState.order === 3) ids.sort((a, b) => score(b).priority - score(a).priority)
   if (!bagState.batch && bagState.quality < 0)
     s.stock.forEach((v, i) => {
       if ((v || s.socket === i) && (!bagState.category || bagState.category === (i % 3) + 2))
@@ -56,6 +66,7 @@ function visibleItems() {
 function categorySet(i) {
   bagState.category = i
   bagState.quality = -1
+  bagState.set = 0
   bagState.slot = -1
   bagState.upgrades = false
   bagState.selected = null
@@ -65,7 +76,8 @@ function categorySet(i) {
 }
 function paintBag() {
   let keep = $('#cells').scrollTop,
-    ids = visibleItems()
+    score = ratings(),
+    ids = visibleItems(score)
   if (!ids.includes(bagState.selected))
     bagState.selected = ids.find((j) => j >= 0 && !worn(j)) ?? ids[0] ?? null
   $('#cap').innerHTML = slotsUsed() + ' / ' + s.capacity + '　⊞'
@@ -73,9 +85,11 @@ function paintBag() {
     .map(
       (n, i) =>
         '<button ' +
-        (bagState.batch && i > 1 ? 'disabled' : '') +
+        (bagState.batch && i > 1 ? 'disabled title=批量分解仅限装备' : '') +
         ' class="' +
         (bagState.category === i ? 'chosen' : '') +
+        '" aria-pressed="' +
+        (bagState.category === i) +
         '" onclick="categorySet(' +
         i +
         ')">' +
@@ -91,7 +105,12 @@ function paintBag() {
     '</small><button onclick="sortBag()">排序 · ' +
     pendingOrder[bagState.order] +
     ' ↕</button><button onclick="filterBag()">筛选 · ' +
-    ([grades[bagState.quality], slots[bagState.slot], bagState.upgrades ? '提升' : '']
+    ([
+      setInfo(bagState.set)?.set,
+      grades[bagState.quality],
+      slots[bagState.slot],
+      bagState.upgrades ? '提升' : '',
+    ]
       .filter(Boolean)
       .join('·') || '全部') +
     ' ▾</button>'
@@ -110,18 +129,39 @@ function paintBag() {
             (s.stock[i] ? '<u>×' + compact(s.stock[i]) + '</u>' : '') +
             (s.socket === i ? '<b>已镶嵌</b>' : '')
           : item(j) +
+            (setOf(j)
+              ? '<span class="setMark" title="' +
+                setInfo(setOf(j)).set +
+                '套">' +
+                (isPrime(j) ? '<i>★</i>' : '') +
+                crest(setInfo(setOf(j)).source) +
+                '</span>'
+              : '') +
             (worn(j)
-              ? '<b>已穿戴</b>'
-              : difference(j) > 0
-                ? '<b class=better aria-label="战力提升">↑</b>'
-                : '') +
+              ? '<b class="worn">✓ 已穿戴</b>'
+              : score(j).recommended
+                ? '<b class=better aria-label="推荐提升">↑</b>'
+                : score(j).warning
+                  ? '<b class="better risk" aria-label="替换有损失">!</b>'
+                  : '') +
             (s.unread.includes(j) ? '<em>新</em>' : '') +
-            (locked(j) ? '<div class=lock>' + supply(7) + '</div>' : '')
+            (locked(j) ? '<div class=lock>' + icon('lock') + '</div>' : '')
         return (
-          '<button data-j="' +
+          '<button data-grade="' +
+          (a ? 'supply' : rank[j]) +
+          '" data-j="' +
           j +
+          '" aria-pressed="' +
+          (bagState.batch ? bagState.marked.has(j) : j === bagState.selected) +
           '" aria-label="' +
           n +
+          (a
+            ? ''
+            : (worn(j) ? ' 已穿戴' : '') +
+              (setOf(j) ? ' ' + setInfo(setOf(j)).set + '套' : '') +
+              (locked(j) ? ' 已锁定' : '') +
+              (isPrime(j) ? ' 极品' : '') +
+              (score(j).warning || (score(j).recommended ? ' 推荐提升' : ''))) +
           '" class="cell ' +
           (bagState.batch
             ? bagState.marked.has(j)
@@ -147,16 +187,16 @@ function paintBag() {
       : '<div class=emptymsg>暂无符合条件的物品<br><button class=frame onclick="filterSet(-1)">查看全部</button></div>')
   $('#cells').scrollTop = keep
   $('#commands').innerHTML = bagState.batch
-    ? '<button class=frame onclick="enterBag()">取消</button><button class=frame onclick="bulkSelect()">选低阶</button><button class=gold onclick="confirmSalvage()">分解 ' +
+    ? '<button class="frame subtle" onclick="enterBag()">取消</button><button class=frame onclick="bulkSelect()">选低阶</button><button class="frame danger" onclick="confirmSalvage()">分解 ' +
       bagState.marked.size +
       ' 件</button>'
-    : '<button class=frame onclick="pickupPanel()">拾取设置</button><button class=frame onclick="expandPack()">扩容</button><button class=gold onclick="startBatch()">批量分解</button>'
-  if (bagState.batch) $('#commands .gold').disabled = !bagState.marked.size
+    : `<button class="frame subtle" onclick="pickupPanel()">${icon('sliders')}拾取设置</button><button class=frame onclick="expandPack()">${icon('plus')}扩容</button><button class="frame danger" onclick="startBatch()">${icon('break')}批量分解</button>`
+  if (bagState.batch) $('#commands .danger').disabled = !bagState.marked.size
   inspectItem()
 }
 function chooseItem(j) {
   if (bagState.batch) {
-    if (!safeItem(j)) return toast('已穿戴或已锁定，无法分解')
+    if (!safeItem(j)) return toast(locked(j) ? '已锁定，无法分解' : '已穿戴，无法分解', 'error')
     if (bagState.marked.has(j)) bagState.marked.delete(j)
     else bagState.marked.add(j)
   } else {
@@ -164,7 +204,10 @@ function chooseItem(j) {
     s.unread = s.unread.filter((n) => n !== j)
     const cell = $('#cells [data-j="' + j + '"]')
     if (cell) {
-      $('#cells .selected')?.classList.remove('selected')
+      const previous = $('#cells .selected')
+      previous?.classList.remove('selected')
+      previous?.setAttribute('aria-pressed', 'false')
+      cell.setAttribute('aria-pressed', 'true')
       cell.classList.add('selected')
       cell.querySelector('em')?.remove()
       inspectItem()
@@ -178,6 +221,7 @@ function showUpgrades() {
     category: 1,
     quality: -1,
     slot: -1,
+    set: 0,
     upgrades: true,
     order: 3,
     selected: null,
@@ -189,7 +233,7 @@ function sortBag() {
   showRole(
     '装备排序',
     '<div class="orderOptions">' +
-      ['默认顺序', '品质从高到低', '最新获得优先', '战力提升优先']
+      ['默认顺序', '品质从高到低', '最新获得优先', '推荐提升优先']
         .map(
           (name, i) =>
             `<button class="${bagState.order === i ? 'gold' : 'frame'}" onclick="setOrder(${i})">${name}</button>`,
@@ -204,6 +248,7 @@ function setOrder(order) {
   D.close()
   $('#cells').scrollTop = 0
   paintBag()
+  toast('排序 · ' + pendingOrder[order], 'info')
 }
 function filterBag() {
   function options(name, list) {
@@ -220,14 +265,15 @@ function filterBag() {
   }
   showRole(
     '装备筛选',
-    `<form id="gearFilter">品质${options('quality', grades)}部位${options('slot', slots)}
- <label class="onlyBetter"><input type="checkbox" name="upgrades" ${bagState.upgrades ? 'checked' : ''}>仅显示能提升战力的装备</label>
+    `<form id="gearFilter"><label class="filterSet">套装<select name="gearSet"><option value="0">全部套装</option>${builds.map((b) => `<option value="${b.id}" ${bagState.set === b.id ? 'selected' : ''}>${b.set} · ${b.name}</option>`).join('')}</select></label>品质${options('quality', grades)}部位${options('slot', slots)}
+ <label class="onlyBetter"><input type="checkbox" name="upgrades" ${bagState.upgrades ? 'checked' : ''}>只看推荐提升（排除流派损失）</label>
  ${bagState.batch ? '<p>更改筛选会清空已选装备。</p>' : ''}
  <div class="gearActions"><button type="button" class="frame" onclick="filterSet(-1)">清除筛选</button><button type="button" class="gold" onclick="filterSet()">应用筛选</button></div></form>`,
   )
 }
 function filterSet(q) {
   const data = q == null ? new FormData($('#gearFilter')) : null
+  bagState.set = Number(data?.get('gearSet') ?? 0)
   bagState.slot = Number(data?.get('slot') ?? -1)
   bagState.quality = Number(data?.get('quality') ?? q)
   bagState.upgrades = !!data?.has('upgrades')
@@ -237,6 +283,7 @@ function filterSet(q) {
   D.close()
   $('#cells').scrollTop = 0
   paintBag()
+  toast(data ? '筛选已应用 · ' + visibleItems().length + ' 件' : '筛选已清除', 'info')
 }
 export { setOrder, showUpgrades }
 function inspectItem() {
@@ -248,7 +295,7 @@ function inspectItem() {
       bagState.marked.size +
       ' 件 · 铁矿石 +' +
       [...bagState.marked].reduce((v, k) => v + valueOfOre(k), 0) +
-      '</strong><small>选低阶仅选稀有及以下、无战力提升的装备。</small><div class=flex><small>已穿戴或锁定的装备受保护</small><button class=frame onclick="bulkSelect(true)">全选可分解</button><button class=frame onclick="bulkSelect(null)">清空</button></div>'
+      '</strong><small>同款同套只选较弱副本，跳过极品和推荐装。</small><div class=flex><button class=frame onclick="bulkSelect(2)">选重复</button><button class=frame onclick="bulkSelect(true)">全选可分解</button><button class=frame onclick="bulkSelect(null)">清空</button></div>'
     return
   }
   if (j === null) {
@@ -283,7 +330,9 @@ function inspectItem() {
   }
   let [n, k, v] = eq[j],
     q = rank[j],
-    d = difference(j)
+    evaluation = assess(j),
+    d = evaluation.delta,
+    risk = evaluation.warning
   area.innerHTML =
     '<div class=flex><strong class=title style="color:' +
     colors[q] +
@@ -294,22 +343,23 @@ function inspectItem() {
     ' · ' +
     slots[k] +
     '</small><span style="color:' +
-    (d < 0 ? '#ffa18c' : '#8fffc8') +
+    (risk || d < 0 ? '#ffa18c' : '#8fffc8') +
     '">' +
-    (worn(j) ? '穿戴中' : '战力 ' + (d >= 0 ? '+' : '') + d) +
+    (worn(j)
+      ? '✓ 已穿戴'
+      : risk
+        ? '！谨慎替换'
+        : (d > 0 ? '↑ ' : d < 0 ? '↓ ' : '') + '战力 ' + (d > 0 ? '+' : '') + d) +
     '</span></div><div class=line>' +
-    affix[k] +
-    ' +' +
-    v +
-    unitFor(k) +
-    '　' +
-    modText(j) +
-    '</div><div class=flex><button class=frame onclick="compareItem()">详情对比</button><button class=frame onclick="lockItem()">' +
-    (locked(j) ? '解锁' : '锁定') +
-    '</button><button class=gold onclick="' +
-    (worn(j) ? 'panel(0)' : 'equip(' + k + ',' + j + ')') +
+    (risk
+      ? '<span class="riskNote">' + risk + ' · 战力 ' + (d > 0 ? '+' : '') + d + '</span>'
+      : evaluation.benefit || affix[k] + ' +' + v + unitFor(k) + '　' + modText(j)) +
+    `</div><div class="flex itemActions"><button class=frame onclick="${risk ? 'gearCompare(' + s.gear[k] + ')' : 'compareItem()'}">${risk ? '当前装备' : icon('compare') + (worn(j) ? '详情' : '对比')}</button>
+    <button class="frame lockToggle" aria-pressed="${locked(j)}" aria-label="${locked(j) ? '已锁定，点击解锁' : '锁定'}" onclick="lockItem()">${locked(j) ? '✓ 已锁定' : icon('lock') + '锁定'}</button>
+    <button class="${worn(j) ? 'frame' : 'gold'}" onclick="` +
+    (worn(j) ? 'panel(0)' : risk ? 'compareItem()' : 'equip(' + k + ',' + j + ')') +
     '">' +
-    (worn(j) ? '查看角色' : '穿戴') +
+    (worn(j) ? '查看角色' : risk ? '查看风险' : icon('wear') + '穿戴') +
     '</button></div>'
 }
 function compareItem() {
@@ -322,6 +372,7 @@ function lockItem() {
   else s.locks.push(j)
   save()
   paintBag()
+  toast(locked(j) ? '装备已锁定 · 再点解锁' : '装备已解锁', 'success')
 }
 export {
   repaint,

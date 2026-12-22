@@ -2,10 +2,6 @@
 article:not([data-page='2']):not([data-page='7']):not([data-page='6']) #scene {
   visibility: hidden;
 }
-article:not([data-page='2']):not([data-page='7']):not([data-page='6']) #scene:before,
-article:not([data-page='2']):not([data-page='7']):not([data-page='6']) #scene:after {
-  animation-play-state: paused;
-}
 #lv {
   color: #ffde91;
   letter-spacing: 0.1cqw;

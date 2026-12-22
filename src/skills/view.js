@@ -1,13 +1,18 @@
+import { crest, stylesBySource } from '../ui/insignia.js'
+import { resetInactiveBuild } from '../combat/effects.js'
 import { showRole } from '../character/panel.js'
-import { skillHint } from '../ui/sheets.js'
+import { leaveTrial } from './guide.js'
+import { tags } from './builds.js'
 import { s } from '../core/save.js'
 import { skillState } from '../core/session.js'
 import { D, $ } from '../ui/dom.js'
-import { beep, toast } from '../ui/feedback.js'
+import { icon } from '../ui/action-icon.js'
+import { toast } from '../ui/feedback.js'
 import { save } from '../core/persistence.js'
 import { names, coin } from '../ui/navigation.js'
 import {
   plan,
+  currentBuild,
   skillPic,
   book,
   level,
@@ -15,6 +20,7 @@ import {
   types,
   delay,
   desc,
+  shockText,
   fee,
   branches,
   evo,
@@ -22,6 +28,7 @@ import {
   rules,
 } from './model.js'
 function skillBar() {
+  resetInactiveBuild()
   document.querySelectorAll('section span').forEach((a, k) => {
     let i = plan().a[k]
     a.previousElementSibling.outerHTML = skillPic(i)
@@ -32,7 +39,6 @@ function commitSkill() {
   save()
   skillBar()
   paintSkills()
-  beep(740)
 }
 function openSkills() {
   D.close()
@@ -41,9 +47,13 @@ function openSkills() {
   paintSkills()
 }
 function switchBook(i) {
+  if (!Number.isInteger(i) || i < 0 || i > 2) return
+  if (book.id === 3) return leaveTrial(i)
+  if (i === book.id) return toast(plans[i] + '方案已生效', 'info')
   book.id = i
   skillState.pick = skillState.skillTab === 1 ? plan().p[0] : plan().a[0]
   commitSkill()
+  toast('已切换至' + plans[i] + '方案', 'success')
 }
 function openType(i) {
   skillState.skillTab = i
@@ -54,147 +64,133 @@ function selectSpell(i) {
   skillState.pick = i
   paintSkills()
 }
+function skillDetail(i, equipped) {
+  const lv = level(i),
+    maxed = lv === 5,
+    cost = fee(i),
+    passive = i >= 8
+  const branch = passive ? '' : evo(i) ? branches[i][evo(i) - 1] : lv < 3 ? '3 级进化' : '可进化'
+  const timing = passive ? (equipped ? '被动生效中' : '装备后生效') : '总冷却 ' + delay(i) + ' 秒'
+  const header = `<div class="pflex"><strong>${names[i]} <span class="skillTag">${tags[i]}</span> ${branch ? '<small>' + branch + '</small>' : ''}</strong><span>${timing}</span></div>`
+  if (skillState.skillTab === 2 && lv >= 3) {
+    return (
+      header +
+      `<div class="spellText">Lv.${lv} · ${desc(i)}</div><div class="paths">${branches[i]
+        .map((name, k) => {
+          const active = evo(i) === k + 1
+          return `<button class="frame ${active ? 'current' : ''}" aria-pressed="${active}" onclick="setPath(${k})">${active ? '✓ ' : ''}${name}<br><small>${pathText[i][k]}</small></button>`
+        })
+        .join(
+          '',
+        )}</div><small>${['群攻 / 连斩', '爆发 / 持续', '多挡一次 / 回血', '斩杀 / 群攻', '群攻 / 首领', '控制 / 爆发', '续航 / 爆发', '斩杀 / 频率'][i]} · 仅当前方案 · 免费切换</small>`
+    )
+  }
+  const effect = (n, label) =>
+    `<div><span>${label} · Lv.${n}</span><div class="spellText">${desc(i, n, true).replace(/\d+(?:\.\d+)?%?/g, '<strong>$&</strong>')}</div></div>`
+  const preview = `<div class="effects">${effect(lv, '当前')}${maxed ? '' : effect(lv + 1, '下一级')}</div>`
+  const short = cost > s.gold
+  const action = maxed
+    ? '已满级'
+    : short
+      ? '需 ' + cost + ' · 缺 ' + (cost - s.gold) + ' 金币'
+      : (s.village.tower ? '折后升级 ' : '升级　') + cost + ' 金币'
+  return (
+    header +
+    preview +
+    (i === 4 ? '<small class="shockRule">' + shockText + '</small>' : '') +
+    `<div class="pflex"><button class="frame" onclick="slotMenu()">${icon(equipped ? 'switch' : 'plus')}${equipped ? '调整位置' : '装备技能'}</button><button class="gold" onclick="train()" ${maxed || short ? 'disabled' : ''}>${maxed || short ? '' : icon('up')}${action}</button></div>`
+  )
+}
+const shortRules = ['就绪', '血量&lt;60%', '敌人≥2', '重击前', '手动', '智能守护']
 function paintSkills() {
-  let p = plan(),
-    list = skillState.skillTab === 1 ? p.p : p.a,
-    num = skillState.skillTab === 1 ? 6 : 8,
-    j = list.indexOf(skillState.pick),
-    l = level(skillState.pick)
+  const p = plan(),
+    { pick, skillTab } = skillState,
+    passive = skillTab === 1
+  const list = passive ? p.p : p.a
   $('#sGold').innerHTML =
     coin + ' ' + (s.gold >= 100000 ? Math.floor(s.gold / 10000) + '万' : s.gold.toLocaleString())
+  const active = currentBuild()
   $('#plans').innerHTML = plans
+    .slice(0, 3)
     .map(
-      (n, i) =>
-        '<button class="' +
-        (i === book.id ? 'current' : '') +
-        '" onclick="switchBook(' +
-        i +
-        ')">' +
-        n +
-        '</button>',
+      (name, i) =>
+        `<button class="${i === book.id ? 'current' : ''}" aria-pressed="${i === book.id}" onclick="switchBook(${i})">${i === book.id ? '✓ ' : ''}${name}</button>`,
     )
     .join('')
+  $('#plans').insertAdjacentHTML(
+    'beforeend',
+    `<button id="buildButton" class="frame ${book.id === 3 ? 'current' : ''}" onclick="buildGuide()" aria-label="流派搭配">${book.id === 3 ? '✓ ' : ''}流派 ›</button>`,
+  )
   $('#sTabs').innerHTML = types
     .map(
-      (n, i) =>
-        '<button class="' +
-        (i === skillState.skillTab ? 'current' : '') +
-        '" onclick="openType(' +
-        i +
-        ')">' +
-        n +
-        '</button>',
+      (name, i) =>
+        `<button class="${i === skillTab ? 'current' : ''}" aria-pressed="${i === skillTab}" onclick="openType(${i})">${name}</button>`,
     )
     .join('')
+  $('#school').style.setProperty('--flow', active ? stylesBySource[active.source][0] : '#ffe3a3')
   $('#sLabel').innerHTML =
-    '<strong>◆ ' +
-    (skillState.skillTab === 1 ? '已装备被动 · 3/3' : '已装备主动 · 4/4') +
-    '</strong><button class=frame onclick="rulePanel()">自动释放 ›</button>'
+    `<strong data-linked="${!!active}">${active ? crest(active.source) + active.name + ' · 生效中' : book.id === 3 ? '流派未激活 · 查看搭配' : passive ? '已装备被动 · 3/3' : '主动槽位 · 4/4'}</strong><button class="frame" data-active="${s.auto}" onclick="rulePanel()">自动施放 · ${s.auto ? '开' : '关'} ›</button>`
   $('#loadout').innerHTML = list
     .map(
-      (i, k) =>
-        '<button onclick="selectSpell(' +
-        i +
-        ')" class="' +
-        (skillState.pick === i ? 'focus' : '') +
-        '">' +
-        skillPic(i) +
-        '<b>' +
-        (k + 1) +
-        '</b><div>' +
-        names[i] +
-        '</div></button>',
+      (i, k) => `<button onclick="selectSpell(${i})" class="${pick === i ? 'focus' : ''}">
+    ${skillPic(i)}<b>${k + 1}</b><div>${names[i]}</div>${passive ? '' : `<small>序${p.order.indexOf(k) + 1} · ${shortRules[p.rules[i]]}</small>`}
+    </button>`,
     )
     .join('')
-  $('#library').innerHTML = Array.from({ length: num }, (_, k) => {
-    let i = k + (skillState.skillTab === 1 ? 8 : 0)
-    return (
-      '<button data-skill="' +
-      i +
-      '" class="' +
-      (skillState.pick === i ? 'focus' : '') +
-      '" onclick="selectSpell(' +
-      i +
-      ')">' +
-      skillPic(i) +
-      (list.includes(i) ? '<b>✓</b>' : '') +
-      '<em>Lv.' +
-      level(i) +
-      '</em><div>' +
-      names[i] +
-      '</div></button>'
-    )
+  $('#library').innerHTML = Array.from({ length: passive ? 6 : 8 }, (_, k) => {
+    const i = k + (passive ? 8 : 0),
+      equipped = list.includes(i),
+      ready = !passive && level(i) >= 3 && !evo(i)
+    return `<button data-skill="${i}" class="${pick === i ? 'focus ' : ''}${equipped ? 'equipped' : ''}" aria-pressed="${pick === i}" onclick="selectSpell(${i})">
+      <span class="glyph">${skillPic(i)}${equipped ? '<b aria-label="已装备">✓</b>' : ''}${ready ? '<span class="evolve">可进化</span>' : ''}<em>Lv.${level(i)}</em></span>
+      <div>${names[i]}</div></button>`
   }).join('')
-  $('#sDetail').innerHTML =
-    '<div class=pflex><strong>' +
-    names[skillState.pick] +
-    '　Lv.' +
-    l +
-    '</strong><small>' +
-    (skillState.pick < 8 ? '冷却 ' + delay(skillState.pick) + ' 秒' : '常驻被动') +
-    '</small></div><div class=spellText>' +
-    desc(skillState.pick) +
-    '</div>' +
-    (skillState.skillTab === 2
-      ? l < 3
-        ? '<small>升到 3 级解锁分支，可免费切换</small><button class=gold onclick="train()">升级　' +
-          fee(skillState.pick) +
-          ' 金币</button>'
-        : '<div class=paths>' +
-          branches[skillState.pick]
-            .map(
-              (n, k) =>
-                '<button class="frame ' +
-                (evo(skillState.pick) === k + 1 ? 'current' : '') +
-                '" onclick="setPath(' +
-                k +
-                ')">' +
-                n +
-                '<br><small>' +
-                pathText[skillState.pick][k] +
-                '</small></button>',
-            )
-            .join('') +
-          '</div>'
-      : '<small>' +
-        skillHint(skillState.pick, l) +
-        '</small><div class=pflex><button class=frame onclick="slotMenu()">' +
-        (j < 0 ? '装备技能' : '调整位置') +
-        '</button><button class=gold onclick="train()" ' +
-        (l === 5 ? 'disabled' : '') +
-        '>' +
-        (l === 5 ? '已满级' : '升级　' + fee(skillState.pick) + ' 金币') +
-        '</button></div>')
+  $('#sDetail').innerHTML = skillDetail(pick, list.includes(pick))
 }
 function train() {
   if (level(skillState.pick) >= 5) return
-  if (s.gold < fee(skillState.pick)) return toast('金币不足 · 可领取挂机收益')
+  if (s.gold < fee(skillState.pick)) return toast('金币不足 · 可领取挂机收益', 'error')
   s.gold -= fee(skillState.pick)
   book.lv[skillState.pick]++
   commitSkill()
-  toast(names[skillState.pick] + ' 升至 ' + level(skillState.pick) + ' 级')
+  const lv = level(skillState.pick)
+  toast(
+    names[skillState.pick] +
+      ' · Lv.' +
+      (lv - 1) +
+      ' → Lv.' +
+      lv +
+      (lv === 3 && skillState.pick < 8 ? ' · 可进化' : ''),
+    'gain',
+  )
 }
 function setPath(k) {
   if (skillState.pick >= 8 || level(skillState.pick) < 3) return
+  if (evo(skillState.pick) === k + 1)
+    return toast('当前进化 · ' + branches[skillState.pick][k], 'info')
   plan().paths[skillState.pick] = k + 1
   commitSkill()
+  toast('进化已生效 · ' + branches[skillState.pick][k], 'success')
 }
 function slotMenu() {
   let list = skillState.pick < 8 ? plan().a : plan().p
   showRole(
-    names[skillState.pick] + ' · 选择位置',
+    plans[book.id] + ' · 装备' + names[skillState.pick],
     list
       .map(
         (i, k) =>
           '<div class=row>' +
           skillPic(i) +
-          '<div class=grow>' +
+          '<div class=grow>槽位 ' +
           (k + 1) +
-          '　' +
+          ' · ' +
           names[i] +
+          (i === skillState.pick
+            ? ''
+            : '<small class=sub>→ ' + names[skillState.pick] + '</small>') +
           '</div><button class=frame ' +
           (i === skillState.pick
-            ? 'disabled>当前'
+            ? 'disabled data-active=true>✓ 当前'
             : 'onclick="fitSpell(' +
               k +
               ')">' +
@@ -212,18 +208,31 @@ function fitSpell(k) {
   list[k] = skillState.pick
   D.close()
   commitSkill()
+  toast(names[skillState.pick] + ' · 已装入槽位 ' + (k + 1), 'success')
+}
+function toggleAuto() {
+  s.auto = !s.auto
+  save()
+  rulePanel()
+  toast(s.auto ? '自动施放已开启' : '已切换为手动施放', s.auto ? 'success' : 'info')
 }
 function rulePanel() {
+  paintSkills()
   let p = plan()
   showRole(
-    '自动释放 · ' + plans[book.id],
-    '<p>从上到下优先释放。点击条件切换，↑ 提高优先级。智能守护优先抵挡首领重击。生命低于 65% 时自救，首领战中为 35%。</p>' +
+    '施放顺序 · ' + plans[book.id],
+    '<p>点条件切换，↑ 提高优先级。流派会微调就绪技能的时机。智能守护在重击前 0.65 秒内施放，低于 65% 生命自救（首领战 35%）。</p>' +
       p.order
         .map((k, n) => {
           let i = p.a[k]
           return (
             '<div class=row><div class=grow>' +
+            (n + 1) +
+            ' · ' +
             names[i] +
+            '<small class=sub>槽位 ' +
+            (k + 1) +
+            '</small>' +
             '</div><button class=frame onclick="cycleRule(' +
             i +
             ')">' +
@@ -236,8 +245,12 @@ function rulePanel() {
           )
         })
         .join('') +
-      '<button class=gold onclick="s.auto=!s.auto;save();rulePanel()">自动战斗 · ' +
-      (s.auto ? '开' : '关') +
+      '<button id=autoRule class="frame" aria-pressed="' +
+      s.auto +
+      '" data-active="' +
+      s.auto +
+      '" onclick="toggleAuto()">' +
+      (s.auto ? '✓ 自动施放已开启 · 点此关闭' : '开启自动施放') +
       '</button>',
   )
 }
@@ -246,6 +259,7 @@ function cycleRule(i) {
   p.rules[i] = (p.rules[i] + 1) % (i === 2 ? 6 : 5)
   save()
   rulePanel()
+  toast(names[i] + ' · ' + rules[p.rules[i]], 'success')
 }
 function raiseRule(n) {
   if (n < 1) return
@@ -253,8 +267,10 @@ function raiseRule(n) {
   ;[o[n], o[n - 1]] = [o[n - 1], o[n]]
   save()
   rulePanel()
+  toast(names[plan().a[o[n - 1]]] + ' · 优先级升至 ' + n, 'success')
 }
 export {
+  toggleAuto,
   openSkills,
   skillBar,
   switchBook,

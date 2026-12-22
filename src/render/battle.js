@@ -1,3 +1,4 @@
+import { victoryBurst } from './accents.js'
 import { lightStage, foreground } from './atmosphere.js'
 import { drawFeedback, drawHits } from './numbers.js'
 import { regionalUnit } from '../world/monsters.js'
@@ -49,7 +50,9 @@ function draw() {
     hero()
     return
   }
-  C.setTransform(2, 0, 0, 2, 0, 0)
+  const scale = s.lowFX ? 1 : 2
+  if (C.canvas.width !== 400 * scale) C.canvas.width = C.canvas.height = 400 * scale
+  C.setTransform(scale, 0, 0, scale, 0, 0)
   C.clearRect(0, 0, 400, 400)
   C.imageSmoothingEnabled = false
   cameraKick()
@@ -142,10 +145,7 @@ function draw() {
       if (m.h && since < 0.29)
         x -= Math.round((k >= 6 ? m.x - 175 : area() ? 47 : 24) * (1 - ease(since / 0.29)))
     }
-    if (heavy && m.a < 1.45 && m.age > 3) {
-      C.fillStyle = '#ff353652'
-      C.fillRect(0, 309, 210, 17)
-    }
+
     mobLift = Math.round(jump)
     C.save()
     C.translate(0, -mobLift)
@@ -161,6 +161,11 @@ function draw() {
   grove.attackFX()
   paintMagic(magic, X, true, pose < 0 ? k : -1)
   drawHits()
+  if (grove.active())
+    victoryBurst(
+      grove.finaleTime(),
+      ['#acf174', '#69deff', '#cd86ff', '#ff7243', '#aafaff'][grove.zone()],
+    )
   foreground(area(), distance)
   drawBars()
   if (result && !grove.active()) motion.settled = true

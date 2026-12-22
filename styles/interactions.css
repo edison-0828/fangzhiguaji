@@ -1,0 +1,186 @@
+article:not(.quiet) :is(#pack, #role, #school, #town, #world) button,
+article:not(.quiet) dialog button {
+  transition:
+    translate 0.12s ease-out,
+    filter 0.12s ease-out;
+}
+:is(#pack, #role, #school, #town, #world, dialog) button:enabled:active {
+  translate: 0 2px;
+  filter: brightness(0.76);
+  transition-duration: 60ms;
+}
+#pack:not([hidden]) ~ #toast[data-kind]:not([data-kind='']):not(:empty) {
+  bottom: var(--noticePosition, 39%);
+}
+article #toast[data-kind]:not([data-kind='']):not(:empty) {
+  border-radius: 2px;
+  padding: 0.85cqh 3.2cqw;
+  font-size: 3.65cqw;
+  background: #091629f7;
+  color: var(--ink);
+  border: 1px solid currentColor;
+  box-shadow:
+    0 0 0 2px #040b1d,
+    0 4px 10px #03081ccc;
+}
+#toast[data-kind='success'] {
+  --ink: #9ff4c7;
+  --mark: '✓ ';
+}
+#toast[data-kind='gain'] {
+  --ink: #ffe083;
+  --mark: '◆ ';
+}
+#toast[data-kind='info'] {
+  --ink: #addaff;
+  --mark: '● ';
+}
+#toast[data-kind='error'] {
+  --ink: #ff9e90;
+  --mark: '! ';
+}
+#toast:not(:empty)::before {
+  content: var(--mark, '');
+}
+#toast strong {
+  display: inline-block;
+}
+#toast strong.down {
+  color: #ffa18c;
+}
+#toast strong.up {
+  color: #94ffc5;
+}
+
+#toast.aboveSelection {
+  --noticePosition: 71%;
+}
+
+/* Committed states are green. Outline the current preview separately. */
+article button.frame.subtle {
+  background: #111f37;
+  color: #bdcce2;
+  border-color: #536985;
+  box-shadow: inset 0 1px #243855;
+}
+#school #plans .current,
+#school .paths .current,
+body article button.frame[data-active='true'],
+#world #roads button[aria-current='step'],
+#town:not([hidden]) ~ dialog .trow button[data-active='true'] {
+  background: linear-gradient(#196251, #0b3e37);
+  color: #b4ffda;
+  border: 1px solid #5cd99f;
+  text-shadow: 0 1px #062522;
+  box-shadow:
+    inset 0 0 0 1px #08292c,
+    0 2px #041821;
+  opacity: 1;
+}
+#school .paths .current small {
+  color: #cbffdf;
+}
+#world #roads button[aria-pressed='true'] {
+  outline: 2px solid #ffdb7c;
+  outline-offset: 1px;
+}
+#world #roads button {
+  font-size: min(3.5cqw, 1.97cqh);
+  padding-inline: 0.5cqw;
+}
+#world #roads button.blocked[aria-pressed='true'] {
+  color: #ffde98;
+  background: #3e3540;
+}
+#world #departRow button {
+  padding-inline: 0;
+  white-space: nowrap;
+}
+#world #departRow .actionIcon {
+  width: 3.5cqw;
+  height: 3.5cqw;
+}
+#world #departRow button.gold {
+  width: 30%;
+}
+#autoRule {
+  display: block;
+  min-width: 68%;
+  margin: 1.5cqh auto 0;
+}
+#actions {
+  padding-inline: 3cqw;
+  gap: 3cqw;
+}
+#actions button {
+  flex: 1;
+}
+#actions button.gold {
+  flex: 1.18;
+}
+#role:not([hidden]) ~ dialog button.addPoint:enabled {
+  background: linear-gradient(#41689b, #1f4069);
+  color: #abe8ff;
+  border-color: #86c6ff;
+}
+#role:not([hidden]) ~ dialog .equippedTag {
+  color: #93f4c1;
+}
+#school #sDetail .pflex button {
+  white-space: nowrap;
+}
+#town:not([hidden]) ~ dialog .trow button.gold {
+  min-width: 26cqw;
+}
+
+dialog[open] .row .choice button:not(.optionSwitch) {
+  max-width: 100%;
+}
+#world #land .node.active span {
+  background: linear-gradient(#176457, #092e34);
+  color: #c4ffdc;
+  border-color: #79edc7;
+  text-shadow: 1px 1px #061e2c;
+}
+#world #land .node.active small {
+  color: #a8ffdb;
+}
+#world #land .node.focus span {
+  outline: 2px solid #ffdc75;
+  outline-offset: 1px;
+  box-shadow:
+    0 0 0 2px #051228,
+    0 0 8px #ffb044;
+}
+#world #land .node.focus:not(.active) span {
+  background: linear-gradient(#354c72, #152843);
+  color: #fff4d8;
+  text-shadow: 1px 1px #051228;
+  border-color: #6e819b;
+}
+article:not(:has(dialog[open])) #world:not([hidden]) ~ #toast[data-kind]:not(:empty) {
+  bottom: 44.5%;
+  left: 3%;
+  transform: none;
+  font-size: 3.35cqw;
+  padding: 0.55cqh 2cqw;
+  max-width: 67%;
+}
+article:not(:has(dialog[open])) #school:not([hidden]) ~ #toast[data-kind]:not(:empty) {
+  left: 3%;
+  top: 16.45%;
+  bottom: auto;
+  transform: translateY(-50%);
+  max-width: 61%;
+  padding: 0.38cqh 1.35cqw;
+  font-size: min(3.25cqw, 1.85cqh);
+  line-height: 1.25;
+}
+article:not(:has(dialog[open])):has(#toast[data-kind]:not([data-kind='']):not(:empty))
+  #sLabel
+  strong {
+  visibility: hidden;
+}
+article:not(:has(dialog[open])) #role:not([hidden]) ~ #toast[data-kind]:not(:empty) {
+  bottom: 53%;
+}

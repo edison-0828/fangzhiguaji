@@ -1,9 +1,11 @@
+import { pieces } from '../equipment/items.js'
+import { activeBuild } from './builds.js'
 import { cd } from './catalog.js'
 import { home } from '../camp/model.js'
 import { s } from '../core/save.js'
 import { $ } from '../ui/dom.js'
 const school = $('#school'),
-  plans = ['清怪', '首领', '生存'],
+  plans = ['清怪', '首领', '生存', '流派'],
   types = ['主动技能', '被动技能', '技能进化'],
   rules = ['就绪施放', '生命低于 60%', '敌人至少 2 只', '首领重击前', '仅手动', '智能守护'],
   branches = [
@@ -35,7 +37,9 @@ for (let a of book.pages) {
   a.rules ??= [0, 0, 5, 0, 0, 0, 1, 0]
 }
 
-const fee = (i) => Math.round(level(i) * 250 * (1 - 0.05 * home.tower)),
+export const currentBuild = () => activeBuild(s.mode, plan())
+const upgradePrice = (lv, tower) => Math.round(lv * 250 * (1 - 0.05 * tower)),
+  fee = (i) => upgradePrice(level(i), home.tower),
   eff = (i, l = level(i)) =>
     [180, 140, 400, 450, 270, 105, 195, 200, 12, 15, 3, 5, 65, 4][i] +
     (l - 1) * [22, 16, 65, 55, 32, 15, 24, 23, 5, 8, 1, 2, 30, 2][i]
@@ -45,7 +49,7 @@ const delay = (i) =>
       (100 - (pass(11) ? eff(11) : 0)) *
       0.1,
   ) / 10
-const fireRatio = () => (s.mode === 1 ? 125 : 45) + (pass(9) ? eff(9) : 0)
+const fireRatio = () => (s.mode === 1 ? 100 : 45) + (pass(9) ? eff(9) : 0)
 function skillPic(i) {
   let y = [4, 308, 597, 882][i >> 2],
     h = [298, 281, 278, 293][i >> 2]
@@ -59,23 +63,37 @@ function skillPic(i) {
     '%"></i>'
   )
 }
-function desc(i, l = level(i)) {
+export const shockText = '感电5秒 · 普攻+1层，暴击+2层，3层追加80%攻击伤害'
+function desc(i, l = level(i), compact = false) {
   let v = eff(i, l),
     x = i < 8 ? evo(i) : 0
   return [
-    (x === 1 ? '全体' : '单体') + '造成 ' + v + '% 攻击伤害。',
-    '全体造成 ' +
-      (x === 1 ? v * 1.6 : v) +
-      '% 伤害，灼烧 ' +
+    (x === 1 ? '全体' : '单体') + '伤害 ' + v + '%。',
+    '全体伤害 ' +
+      (x === 1 ? +(v * 1.6).toFixed(1) : v) +
+      '%，灼烧 ' +
       (x === 2 ? 8 : 5) +
       ' 次，每次 ' +
       fireRatio() +
       '%。',
-    '恢复 ' + (v + (x === 2 ? 350 : 0)) + ' 生命，免伤 ' + (x === 1 ? 4 : 2.8) + ' 秒。',
-    (x === 2 ? '全体' : '单体') + '造成 ' + v + '% 伤害。',
-    '雷击主目标 ' + (x === 2 ? v * 1.5 : v) + '%，其他敌人 ' + (x === 1 ? v : v / 2) + '%。',
-    '冰击全体 ' + (x === 2 ? v * 2 : v) + '% 伤害，延后敌人攻击 ' + (x === 1 ? 1.8 : 0.8) + ' 秒。',
-    '单体造成 ' + (x === 2 ? v * 1.6 : v) + '% 伤害，恢复实际伤害的 ' + (x === 1 ? 75 : 35) + '%。',
+    '恢复 ' + (v + (x === 2 ? 350 : 0)) + ' 生命，护盾免伤 ' + (x === 1 ? 4 : 2.8) + ' 秒。',
+    (x === 2 ? '全体' : '单体') + '伤害 ' + v + '%。' + (x === 1 ? '目标低于半血时翻倍。' : ''),
+    '主目标 ' +
+      (x === 2 ? v * 1.5 : v) +
+      '% / 群 ' +
+      (x === 1 ? v : v / 2) +
+      '%。' +
+      (compact ? '' : shockText),
+    '冰击全体 ' +
+      (x === 2 ? v * 2 : v) +
+      '%，冰冻 ' +
+      ((x === 1 ? 1.8 : 0.8) + (pieces(6) >= 4 ? 0.5 : 0)) +
+      ' 秒。',
+    '单体造成 ' +
+      (x === 2 ? +(v * 1.6).toFixed(1) : v) +
+      '% 伤害，恢复实际伤害的 ' +
+      (x === 1 ? 75 : 35) +
+      '%。',
     '漩涡造成 ' + v + '% 群伤。半血以下增伤 ' + (x === 1 ? 150 : 50) + '%。',
     '攻击力 +' + v + '。',
     '每次灼烧额外造成 ' + v + '% 攻击伤害。',
@@ -89,9 +107,9 @@ const pathText = [
   ['攻击所有敌人', '基础冷却缩短 0.9 秒'],
   ['直接伤害提高 60%', '灼烧增加 3 次'],
   ['免伤延长至 4 秒', '额外恢复 350 生命'],
-  ['敌人生命低于一半时伤害翻倍', '裁决攻击所有敌人'],
+  ['敌人低于半血时伤害翻倍', '裁决攻击所有敌人'],
   ['连锁伤害提高到 100%', '主目标伤害提高 50%'],
-  ['延迟攻击增至 1.8 秒', '直接伤害翻倍'],
+  ['冰冻延长 1 秒', '直接伤害翻倍'],
   ['伤害转治疗提高到 75%', '伤害提高 60%'],
   ['残血增伤改为 150%', '基础冷却缩短 2 秒'],
 ]
@@ -105,6 +123,7 @@ export {
   delay,
   desc,
   fee,
+  upgradePrice,
   branches,
   evo,
   pathText,

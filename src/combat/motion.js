@@ -1,6 +1,11 @@
 import { s } from '../core/save.js'
 import { motion, encounter, runtime } from '../core/session.js'
-const reduceFX = matchMedia('(prefers-reduced-motion: reduce)')
+const systemMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const reduceFX = {
+  get matches() {
+    return s.lowFX ?? systemMotion.matches
+  },
+}
 let combo = 0,
   swing = null
 const sat = (x) => Math.max(0, Math.min(1, x)),

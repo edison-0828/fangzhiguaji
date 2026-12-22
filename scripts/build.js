@@ -1,3 +1,4 @@
+import { gameImages } from './images.js'
 import { build } from 'esbuild'
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
@@ -10,7 +11,8 @@ const result = await build({
   charset: 'utf8',
   target: 'es2020',
   format: 'iife',
-  loader: { '.png': 'dataurl', '.svg': 'dataurl' },
+  plugins: [gameImages()],
+  loader: { '.svg': 'dataurl' },
   logLevel: 'warning',
 })
 const output = (ext) => result.outputFiles.find((file) => file.path.endsWith(ext)).text

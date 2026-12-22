@@ -1,3 +1,5 @@
+import { buildGuide, tryBuild } from '../skills/guide.js'
+import { focusPanel, setFocus } from '../equipment/focus.js'
 import { gearCompare } from '../equipment/comparison.js'
 // Public entry points referenced by the HTML templates and button actions.
 import { toast } from './feedback.js'
@@ -5,7 +7,7 @@ import { advanceTime } from '../core/loop.js'
 import { save } from '../core/persistence.js'
 import { road } from '../world/model.js'
 import { claim, quick } from '../core/rewards.js'
-import { settingsPage, dismissSheet } from './dialog.js'
+import { settingsPage, dismissSheet, toggleOption } from './dialog.js'
 import { D } from './dom.js'
 import {
   categorySet,
@@ -25,6 +27,7 @@ import {
   switchBook,
   openType,
   rulePanel,
+  toggleAuto,
   selectSpell,
   train,
   setPath,
@@ -33,7 +36,7 @@ import {
   cycleRule,
   raiseRule,
 } from '../skills/view.js'
-import { visit } from '../camp/view.js'
+import { visit, reviewPurchase, reviewFire } from '../camp/view.js'
 import { s } from '../core/save.js'
 import { cast } from '../skills/cast.js'
 import { collectMine, townAct, buyTown, hire, guildClaim } from '../camp/actions.js'
@@ -47,20 +50,27 @@ import {
   salvage,
   expandNow,
 } from '../equipment/actions.js'
-import { talents, props, info, roleSlot, forgeRole, point } from '../character/panel.js'
+import { talents, props, info, showPower, roleSlot, forgeRole, point } from '../character/panel.js'
 import { wardrobe, classes } from '../character/wardrobe.js'
 import { challenge, continueFight } from '../combat/encounter.js'
 import { treasure } from './sheets.js'
-import { mapOpen, chooseRegion, selectRoad, travel } from '../world/map.js'
-import { panel } from './pages.js'
+import { mapOpen, chooseRegion, selectRoad, travel, showDrops } from '../world/map.js'
+import { panel, goBack } from './pages.js'
 Object.assign(window, {
   gearCompare,
+  focusPanel,
+  setFocus,
+  buildGuide,
+  tryBuild,
   showUpgrades,
   setOrder,
   toast,
   settingsPage,
+  toggleOption,
   panel,
+  goBack,
   mapOpen,
+  showDrops,
   treasure,
   challenge,
   wardrobe,
@@ -71,9 +81,12 @@ Object.assign(window, {
   cast,
   s,
   visit,
+  reviewPurchase,
+  reviewFire,
   switchBook,
   openType,
   rulePanel,
+  toggleAuto,
   selectSpell,
   train,
   setPath,
@@ -83,6 +96,7 @@ Object.assign(window, {
   raiseRule,
   props,
   info,
+  showPower,
   roleSlot,
   equip,
   forgeRole,

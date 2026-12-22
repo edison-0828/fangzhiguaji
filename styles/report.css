@@ -1,0 +1,268 @@
+#conditions {
+  position: absolute;
+  bottom: 2.8%;
+  left: 1%;
+  right: 1%;
+  display: flex;
+  justify-content: center;
+  gap: 1.1cqw;
+  pointer-events: none;
+  z-index: 2;
+}
+#conditions span {
+  background: #081024ed;
+  color: #a2f5c8;
+  border: 1px solid currentColor;
+  box-shadow: 0 0 0 1px #080f20;
+  padding: 0.3cqh 1.35cqw;
+  font-size: min(3.1cqw, 1.76cqh);
+  border-radius: 2px;
+}
+#conditions .burn {
+  color: #ffae72;
+}
+#conditions .freeze {
+  color: #9ce6ff;
+}
+#conditions .shock {
+  color: #d4b1ff;
+}
+#pack ~ dialog:modal:has(.bossReport) {
+  max-height: min(90dvh, calc(100dvh - var(--safe-top) - var(--safe-bottom) - 8px));
+  padding: 1.6cqh 3.8cqw 2cqh;
+  width: min(94vw, 56dvh, 490px);
+  overflow: hidden;
+}
+.bossReport {
+  display: flex;
+  flex-direction: column;
+  max-height: min(83dvh, calc(95dvh - var(--safe-top) - var(--safe-bottom) - 16px));
+  font-size: min(3.45cqw, 1.95cqh);
+  color: #becfe9;
+  line-height: 1.46;
+  font-variant-numeric: tabular-nums;
+}
+.reportHead,
+.reportButtons,
+.reportTotals,
+.damageRow,
+.chartTitle,
+.reportDefense div {
+  display: flex;
+  align-items: center;
+}
+.reportHead,
+.reportButtons,
+.reportTotals {
+  gap: 3cqw;
+  justify-content: center;
+  text-align: center;
+  flex: none;
+}
+dialog:modal .reportHead .crest {
+  width: min(16cqw, 8.4cqh);
+  height: min(16cqw, 8.4cqh);
+  object-fit: contain;
+  margin: 0;
+}
+dialog:modal .reportHead h3 {
+  font-size: min(5.8cqw, 3.3cqh);
+  color: #ffde85;
+  margin: 0;
+  line-height: 1.3;
+}
+dialog:modal .reportHead .loss,
+.reportLoot.loss strong {
+  color: #ff9982;
+}
+.reportBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #967c50 #0b162d;
+  padding: 0.75cqh 0.6cqw;
+}
+.reportBody,
+.reportBody * {
+  touch-action: pan-y;
+}
+.reportTotals {
+  gap: 0;
+  background: linear-gradient(#233d64, #142442);
+  padding: 0.9cqh 0;
+  border: 1px solid #53678a;
+  box-shadow: inset 0 0 0 1px #0b152d;
+}
+.reportTotals span {
+  flex: 1;
+}
+.reportTotals span + span {
+  border-left: 1px solid #526484;
+}
+.reportTotals b {
+  display: block;
+  font-size: min(4.5cqw, 2.5cqh);
+  color: #fff2cf;
+}
+.reportTotals span:nth-child(2) b {
+  color: #ffcf6f;
+}
+.damageChart {
+  margin: 1.35cqh 0;
+}
+.chartTitle {
+  color: #ffe3ab;
+  justify-content: space-between;
+  margin-bottom: 0.55cqh;
+  font-size: 1.12em;
+}
+.bossReport small {
+  font-size: 0.9em;
+  color: #bcd1ee;
+}
+.damageRow {
+  gap: 1.7cqw;
+  line-height: 1.78;
+  color: #edf4ff;
+}
+.damageRow span {
+  width: 4.15em;
+  color: var(--tone);
+}
+.damageRow i {
+  flex: 1;
+  background: #060e20;
+  border: 1px solid #344664;
+  height: 1.12cqh;
+}
+.damageRow b {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  box-shadow: inset 0 1px #ffffff77;
+}
+.damageRow strong,
+.damageRow small {
+  text-align: right;
+  width: 5em;
+}
+.damageRow small {
+  width: 3.8em;
+}
+.reportDefense {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5cqh 4cqw;
+  border-block: 1px solid #354864;
+  padding: 0.9cqh 0;
+  font-size: 0.95em;
+}
+.reportDefense div {
+  justify-content: space-between;
+}
+.reportDefense b {
+  color: #a1edd8;
+}
+.combatMore summary {
+  cursor: pointer;
+  color: #badcff;
+  padding: 1cqh 0;
+}
+dialog .combatMore p {
+  font-size: 1em;
+  margin: 0;
+}
+.reportLoot {
+  background: #0b192e;
+  border: 1px solid #514933;
+  text-align: center;
+  padding: 0.85cqh 1cqw;
+  font-size: 0.95em;
+  line-height: 1.65;
+}
+.reportLoot strong {
+  color: #ffdc8a;
+  font-size: 1.1em;
+}
+.reportLoot.loss {
+  border-color: #79433d;
+}
+.bossReport #restNote {
+  text-align: center;
+  flex: none;
+  font-size: 0.9em;
+}
+.reportButtons button {
+  flex: 1;
+  min-height: 5.6cqh;
+}
+.reportButtons .gold {
+  flex: 1.2;
+}
+
+#sDetail .shockRule {
+  font-size: min(3cqw, 1.7cqh);
+  color: #d5b6ff;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.reportAdvice {
+  background: linear-gradient(115deg, #44242e, #231d32);
+  border: 1px solid #92504d;
+  border-left: 3px solid #ff967d;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.5cqh 1cqw;
+  padding: 1cqh 1.6cqw;
+  line-height: 1.5;
+  color: #ffe5ce;
+}
+.reportAdvice strong {
+  color: #ffa285;
+}
+.reportAdvice b {
+  text-align: right;
+  font-size: 0.92em;
+  color: #ffd799;
+}
+.reportAdvice div {
+  grid-column: 1/-1;
+}
+.reportNext {
+  text-align: center;
+  color: #ffe5ad;
+}
+.heavyTrack {
+  display: flex;
+  gap: 2cqw;
+  align-items: center;
+  padding: 0.7cqh 1.3cqw;
+  background: #101d33;
+  font-size: 0.95em;
+  color: #cadeff;
+  margin: 0.4cqh 0;
+}
+.heavyTrack b {
+  color: #94f8da;
+}
+.heavyTrack i {
+  flex: 1;
+  background: #7a4043;
+  height: 0.65cqh;
+}
+.heavyTrack em {
+  display: block;
+  height: 100%;
+  background: #72dec4;
+}
+.reportButtons:has(button:nth-child(3)) {
+  gap: 1.3cqw;
+}
+.reportButtons:has(button:nth-child(3)) button {
+  font-size: min(3.65cqw, 2.1cqh);
+  padding-inline: 0.4cqw;
+  white-space: nowrap;
+}

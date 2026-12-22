@@ -51,8 +51,8 @@ export function lightStage(z, road) {
   C.fillRect(-6, -6, 412, 412)
   const g = C.createLinearGradient(0, 118, 0, 342)
   g.addColorStop(0, shade + '00')
-  g.addColorStop(0.66, shade + (z === 0 ? '4c' : '37'))
-  g.addColorStop(0.8, shade + '50')
+  g.addColorStop(0.66, shade + (z === 0 ? '76' : '56'))
+  g.addColorStop(0.8, shade + '72')
   g.addColorStop(0.89, shade + '00')
   g.addColorStop(1, shade + '22')
   C.fillStyle = g
@@ -75,7 +75,7 @@ export function foreground(z, road) {
   const [shade, , color, bright] = tones[z]
   const rim = C.createLinearGradient(0, 340, 0, 400)
   rim.addColorStop(0, shade + '00')
-  rim.addColorStop(1, shade + '9c')
+  rim.addColorStop(1, shade + 'bc')
   C.fillStyle = rim
   C.fillRect(-5, 340, 410, 66)
   if (reduceFX.matches) return

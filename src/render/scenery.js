@@ -358,7 +358,7 @@ const woods = (() => {
     })
     // Original forest stone path and bracken are tiled separately.
     repeat(458, d, (x) => {
-      C.drawImage(trail, 0, 943, 1254, 311, x, 299, 458, 108)
+      C.drawImage(trail, 0, 0, 1254, 311, x, 299, 458, 108)
       prop(3, x, 366, 37)
     })
     repeat(474, d * 1.29, (x) => {

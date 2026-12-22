@@ -1,0 +1,207 @@
+/* Shared menu controls and safe-area sizing. */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+body {
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overscroll-behavior: none;
+}
+main {
+  width: min(100%, calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 0.6), 510px);
+}
+dialog:modal {
+  inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  max-height: min(88dvh, calc(100dvh - var(--safe-top) - var(--safe-bottom) - 12px));
+}
+article :is(#rt, #pack, #sHead, #worldHead, #tHeader) button.backLink {
+  background: var(--steel);
+  border: 1px solid #657fa1;
+  border-radius: 2px;
+  justify-self: start;
+  min-width: 18cqw;
+  height: min(5.6cqh, 12cqw);
+  min-height: 32px;
+  box-shadow:
+    inset 0 0 0 1px #14233e,
+    0 2px #050e1e;
+  color: #f6e9ca;
+  text-shadow: 0 2px #050a17;
+  font-size: min(3.7cqw, 2.1cqh);
+  text-align: center;
+  padding: 0 1.6cqw;
+}
+dialog:not(:modal)[open] > h3 {
+  text-align: center;
+  padding: 1.5cqh 12cqw;
+  line-height: 1.4;
+  font-size: min(4.55cqw, 2.6cqh);
+  min-height: 6.7cqh;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  box-shadow:
+    inset 0 -2px #0e1630,
+    0 1px #030912;
+}
+dialog[open] > .dismiss {
+  display: grid;
+  place-items: center;
+  top: 0.45cqh;
+  width: max(32px, 10cqw);
+  height: max(32px, 5.55cqh);
+  min-height: 0;
+  background: var(--steel);
+  border: 1px solid #9a8262;
+  box-shadow:
+    inset 0 0 0 1px #13243a,
+    0 1px #050918;
+  border-radius: 2px;
+  color: #ffe1a0;
+  font-size: min(6cqw, 3.4cqh);
+}
+dialog .row > :is(.grow, div:not(.item, .rune)),
+dialog .note,
+#toast,
+#latestDrops {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog[open] .row button:not(.optionSwitch) {
+  max-width: 48%;
+  white-space: normal;
+}
+dialog[open] .row > button:only-child {
+  max-width: 100%;
+}
+#shade {
+  background: linear-gradient(#02061785, #03091ab3);
+}
+#toast {
+  pointer-events: none;
+}
+body article button:is(.gold, .frame):disabled {
+  background: linear-gradient(#283c57, #172640);
+  box-shadow:
+    inset 0 0 0 1px #111c31,
+    0 1px #050b16;
+  border-color: #526786;
+  text-shadow: 0 1px #080f20;
+  color: #b0bfd4;
+  opacity: 1;
+  filter: none;
+}
+button:disabled:active {
+  translate: none;
+  filter: none;
+}
+.filterOptions input:checked + span::after {
+  content: '✓';
+  position: absolute;
+  right: 1.5cqw;
+  top: 0.1cqh;
+  color: #ffe29a;
+  font-size: 3.1cqw;
+}
+.filterOptions span {
+  border-radius: 2px;
+}
+#pack .item,
+#hall .item,
+dialog .item {
+  border-color: var(--q, #e7b36a);
+  border-radius: 2px;
+}
+footer button .noticeDot {
+  display: none;
+  position: absolute;
+  width: min(2.8cqw, 1.6cqh);
+  aspect-ratio: 1;
+  top: 10%;
+  right: 14%;
+  background: linear-gradient(135deg, #fff4ae 0 18%, #ff6443 19% 54%, #bb2433 55%);
+  border: 1px solid #ffca77;
+  box-shadow:
+    0 0 0 1.5px #381124,
+    0 0 6px #ff5a4066;
+  pointer-events: none;
+}
+footer button:not(.sel)[data-notice]:not([data-notice='']) .noticeDot {
+  display: block;
+}
+footer button.sel {
+  color: #ffdf85;
+}
+dialog[open] .optionRow {
+  padding: 1.8cqh 0;
+  color: #ffe3a6;
+}
+dialog[open] .optionRow:first-of-type {
+  border: 0;
+}
+dialog .optionRow small {
+  display: block;
+  margin-top: 0.36cqh;
+  color: #c5d6ef;
+}
+dialog .optionSwitch {
+  width: 18cqw;
+  min-height: 4.9cqh;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75cqh 1.6cqw;
+  color: #dae6ff;
+}
+.optionSwitch span {
+  width: 5.4cqw;
+  height: 5.4cqw;
+  border: 1px solid #ecf2ff;
+  box-shadow:
+    inset 0 0 0 1px #455f87,
+    0 2px #020b1d;
+  background: linear-gradient(#e7f3ff, #8096b8);
+}
+.optionSwitch[aria-checked='false'] {
+  flex-direction: row-reverse;
+}
+dialog .optionSwitch[aria-checked='true'] {
+  color: #abffe0;
+  background: linear-gradient(#206155, #103635);
+  border-color: #72dbbb;
+}
+.optionSwitch[aria-checked='true'] span {
+  background: linear-gradient(#e4fff1, #6ee2b7);
+  border-color: #b0ffe1;
+  box-shadow:
+    inset 0 0 0 1px #328474,
+    0 2px #071b26;
+}
+.settingHelp {
+  padding: 1.4cqh 3cqw;
+  margin-top: 1cqh;
+  border: 1px solid #445878;
+  background: #09162cc9;
+  box-shadow: inset 0 0 0 2px #071225;
+}
+dialog[open] .settingHelp p {
+  font-size: min(3.55cqw, 2.04cqh);
+  margin: 0.35cqh 0 1.2cqh;
+}
+dialog[open] .settingHelp p:last-child {
+  margin-bottom: 0;
+}
+.settingHelp strong::before {
+  content: '◆ ';
+  font-size: 0.8em;
+}
+dialog[data-title='新掉落自动分解'] button[aria-pressed='true'] {
+  color: #ffe09a;
+  border-color: #ffcf69;
+  background: linear-gradient(#6d502b, #402c24);
+}
+dialog[data-title='新掉落自动分解'] button[aria-pressed='true']:before {
+  content: '✓ ';
+}

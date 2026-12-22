@@ -9,7 +9,7 @@ import { treasure } from '../ui/sheets.js'
 import { visit } from '../camp/view.js'
 import { runtime } from './session.js'
 import { save } from './persistence.js'
-import { toast, beep } from '../ui/feedback.js'
+import { toast } from '../ui/feedback.js'
 import { s } from './save.js'
 function daily() {
   let day = new Date().toDateString()
@@ -20,7 +20,7 @@ function daily() {
 }
 function quick() {
   daily()
-  if (!s.fast) return toast('今日次数已用完')
+  if (!s.fast) return toast('今日次数已用完', 'error')
   s.fast--
   const reward = idleReward(7200, s.stage, s.camp)
   s.bank += reward.gold
@@ -28,7 +28,7 @@ function quick() {
   save()
   if (runtime.page === 4) visit(4)
   else treasure()
-  toast('已加入 2 小时收益')
+  toast('已加入 2 小时收益', 'gain')
 }
 
 function fly() {
@@ -62,9 +62,11 @@ function claim() {
   s.xp = xp
   s.bank = s.ex = s.time = 0
   if (lv > old) s.hp = max()
-  beep(1350)
   panel(2)
-  toast('金币 +' + comma(g) + ' · 经验 +' + comma(experience) + (lv > old ? ' · Lv.' + lv : ''))
+  toast(
+    '金币 +' + comma(g) + ' · 经验 +' + comma(experience) + (lv > old ? ' · Lv.' + lv : ''),
+    'gain',
+  )
   save()
 }
 

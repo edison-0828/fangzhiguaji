@@ -15,3 +15,10 @@
 
 @import './feedback.css';
 @import './gear.css';
+@import './shared.css';
+
+@import './interactions.css';
+@import './report.css';
+@import './builds.css';
+@import './sets.css';
+@import './polish.css';

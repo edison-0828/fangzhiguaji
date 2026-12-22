@@ -1,0 +1,151 @@
+.sigil {
+  display: inline-block;
+  vertical-align: -0.15em;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.32em;
+  flex: none;
+  pointer-events: none;
+  filter: drop-shadow(0 1px #07091f);
+}
+#cells .cell .setMark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 1px;
+  background: #0b1224f5;
+  border-color: #738296;
+  right: 1px;
+  bottom: 1px;
+  line-height: 1;
+  z-index: 1;
+}
+#cells .setMark .sigil {
+  width: min(3.55cqw, 2cqh);
+  height: min(3.55cqw, 2cqh);
+  margin: 0;
+}
+#cells .cell .worn {
+  font-size: min(2.52cqw, 1.45cqh);
+  letter-spacing: 0;
+  padding: 0 0.4cqw;
+}
+#cells .cell[data-grade='3'] .item {
+  background: radial-gradient(ellipse at center bottom, #52366d, #120f25 80%);
+}
+#cells .cell[data-grade='4'] .item,
+.item.heirloom {
+  background: radial-gradient(ellipse at center bottom, #673b17, #25182a 70%, #0d1123);
+  box-shadow:
+    inset 0 0 0 1px #ffe7a3,
+    inset 0 0 0 3px #733819;
+}
+#cells .cell .item.heirloom,
+.item.heirloom {
+  border-color: #ffc24c;
+  background: radial-gradient(ellipse at center bottom, #93502c, #312039 59%, #100e23);
+}
+.item.heirloom img.weaponArt {
+  width: 88%;
+  height: 88%;
+}
+#summary > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+  white-space: nowrap;
+  font-size: 3.5cqw;
+}
+.roleSpec {
+  color: #e3ebff;
+  background: #0b162e;
+  border: 1px solid #435674;
+  font-size: 3cqw;
+  padding: 0.3cqh 1cqw;
+}
+#summary button strong {
+  font-size: min(4.6cqw, 2.5cqh);
+}
+#summary button {
+  white-space: nowrap;
+}
+#summary .bar span {
+  font-variant-numeric: tabular-nums;
+}
+#role #props [class='stat'] {
+  font-variant-numeric: tabular-nums;
+}
+#hall #upgradeHint {
+  border-color: #6accb4;
+  background: linear-gradient(#174841, #0a242d);
+  color: #aaffd9;
+}
+#school #sLabel strong[data-linked='true'] {
+  color: var(--flow);
+  background: #0a162a;
+  border-left: 2px solid currentColor;
+  padding: 0.6cqh 1.6cqw;
+  font-size: min(3.55cqw, 2cqh);
+}
+#school #loadout small {
+  font-size: min(2.88cqw, 1.62cqh);
+  color: #dcecff;
+  padding: 0.23cqh 0.6cqw;
+}
+#loadout button.focus .rune,
+#library button.focus .rune {
+  outline: 1px solid var(--flow);
+  outline-offset: 1px;
+}
+#school #library button:not(.equipped, .focus) div {
+  color: #b3c4da;
+}
+#sDetail .effects > div:first-child {
+  background: #111f38;
+}
+#sDetail .effects > div:nth-child(2) {
+  border-color: #469e88;
+}
+#school #sDetail .effects > div:nth-child(2) strong {
+  color: #9afad6;
+}
+#conditions .ember {
+  color: #ff974c;
+}
+#conditions .resolve {
+  color: #ffda71;
+}
+#conditions .wind {
+  color: #67ffce;
+}
+#conditions .shock {
+  color: #c29bff;
+}
+#conditions .freeze {
+  color: #7feaff;
+}
+#tracker .setGrid .sigil {
+  margin-right: 0.4em;
+}
+#tracker .setGrid button span {
+  white-space: nowrap;
+}
+.damageRow .sigil {
+  width: 0.92em;
+  height: 0.92em;
+}
+@media (max-height: 680px) {
+  #hall #upgradeHint {
+    top: 2%;
+    height: 5cqh;
+    min-height: 26px;
+  }
+  #summary > div:first-child {
+    font-size: 3.3cqw;
+  }
+  #school #loadout small {
+    font-size: 2.85cqw;
+    padding-block: 0.12cqh;
+  }
+}

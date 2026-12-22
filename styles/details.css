@@ -84,10 +84,7 @@
 #cells .cell .item {
   border-radius: 4px;
 }
-#cells .cell.selected:before {
-  outline: 1px solid #a85e15;
-  outline-offset: 0;
-}
+
 .cell b,
 .cell em {
   font-size: 2.95cqw;

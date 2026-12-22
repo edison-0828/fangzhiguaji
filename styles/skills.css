@@ -3,7 +3,7 @@
   inset: 0 0 10%;
   z-index: 4;
   display: grid;
-  grid-template-rows: 9% 8% 8% 15% 7% 29% 24%;
+  grid-template-rows: 8% 7% 7% 17% 6.5% 28% 26.5%;
   padding: 0 3cqw 1cqh;
   background: radial-gradient(ellipse at 50% 24%, #263966, #08132c 56%);
   font-size: 3.8cqw;
@@ -83,7 +83,7 @@ section .rune {
 }
 #loadout {
   justify-content: space-evenly;
-  padding-top: 0.6cqh;
+  padding: 0 1cqw;
   background: linear-gradient(135deg, #233963, #0c1732);
 }
 #loadout button,
@@ -96,7 +96,7 @@ section .rune {
   font-size: min(3.5cqw, 1.83cqh);
 }
 #loadout .rune {
-  width: min(15.4cqw, 8.3cqh);
+  width: min(14cqw, 7.6cqh);
 }
 #library .rune {
   width: min(15cqw, 8.2cqh);
@@ -121,20 +121,6 @@ section .rune {
   left: 0;
   color: #ffda78;
   font-style: normal;
-}
-#library b {
-  color: #87ffb8;
-  right: 0;
-  left: auto;
-}
-#library em {
-  top: auto;
-  bottom: 2.8cqh;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  color: white;
-  font-size: min(2.9cqw, 1.6cqh);
 }
 #sTabs {
   border-bottom: 1px solid #926c40;
@@ -196,4 +182,153 @@ article:has(dialog[open]) #school {
 }
 #school #library:has(button:nth-child(6):last-child) {
   grid-template-columns: repeat(3, 1fr);
+}
+
+#school {
+  overflow-y: auto;
+}
+#school #plans {
+  margin: 0.7cqh 0;
+}
+#loadout button {
+  width: 25%;
+  gap: 0.28cqh;
+  text-shadow: 0 1px 3px black;
+}
+#loadout small {
+  background: #08142ddb;
+  color: #c0e4ff;
+  font-size: min(2.55cqw, 1.5cqh);
+  white-space: nowrap;
+  padding: 0.25cqh 0.5cqw;
+  border-radius: 2px;
+}
+#loadout b {
+  left: 9%;
+}
+#school #library {
+  grid-template-rows: repeat(2, 1fr);
+  padding: 0.45cqh 0;
+}
+#library button {
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+#library .glyph {
+  display: block;
+  position: relative;
+}
+#library .glyph .rune {
+  width: min(15.5cqw, 8.5cqh);
+}
+#library .equipped:not(.focus) .rune {
+  border-color: #65dbbb;
+}
+#library .glyph b,
+#library .evolve {
+  position: absolute;
+  top: -2px;
+  right: -4px;
+  left: auto;
+  border: 1px solid #86ebc2;
+  background: #0f493f;
+  color: #c2ffe3;
+  padding: 0 0.7cqw;
+  line-height: 1.25;
+  font-size: min(3cqw, 1.7cqh);
+}
+#library .evolve {
+  left: -4px;
+  right: auto;
+  background: #572876;
+  color: #ffe4ff;
+  border-color: #ebaaff;
+  font-size: min(2.55cqw, 1.46cqh);
+}
+#library .glyph em {
+  inset: auto 0 0;
+  font-size: min(3cqw, 1.7cqh);
+  color: #fff;
+  line-height: 1.25;
+  background: #071127dc;
+}
+#library .focus > div::before {
+  content: '▸ ';
+}
+#school #sDetail {
+  padding: 1.2cqh 3cqw;
+  justify-content: space-between;
+  gap: 0.65cqh;
+  overflow-y: auto;
+}
+#sDetail > .pflex {
+  color: #ffe1a2;
+  font-size: min(3.3cqw, 1.9cqh);
+  flex-shrink: 0;
+}
+#sDetail > .pflex strong {
+  font-size: min(4.2cqw, 2.35cqh);
+}
+#sDetail > .pflex strong small {
+  margin-left: 1cqw;
+  color: #cfb1fd;
+}
+#sDetail .effects {
+  display: flex;
+  gap: 2cqw;
+  flex: 1;
+}
+.effects > div {
+  flex: 1;
+  padding: 0.5cqh 1.6cqw;
+  background: #081733b8;
+  border: 1px solid #445779;
+  font-size: min(3.3cqw, 1.85cqh);
+  color: #acc6ef;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.effects > div + div {
+  background: #0a333cb8;
+  border-color: #39746f;
+  color: #88efd0;
+}
+#sDetail .effects .spellText {
+  margin-top: 0.5cqh;
+  text-wrap: balance;
+  font-size: inherit;
+  line-height: 1.32;
+}
+#sDetail .effects strong {
+  font-size: 1.12em;
+  color: #ffdf95;
+}
+#sDetail .effects > div + div strong {
+  color: #88ffd5;
+}
+#school #sDetail .pflex button {
+  font-size: min(3.65cqw, 2.1cqh);
+  padding: 0.5cqh 0;
+  min-height: 5.4cqh;
+}
+#sDetail .pflex button.frame {
+  width: 37%;
+  color: #fff1d8;
+}
+#sDetail .pflex button.gold {
+  width: 59%;
+}
+#sDetail button:disabled {
+  background: #2a3b56;
+  border: 1px solid #7790a9;
+  box-shadow: inset 0 0 0 1px #111b2e;
+  color: #cbd6eb;
+  text-shadow: none;
+  cursor: default;
+  opacity: 1;
+}
+#sDetail .paths button {
+  align-self: stretch;
 }

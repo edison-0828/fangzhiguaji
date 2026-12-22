@@ -31,7 +31,7 @@ function fighterX() {
     96 + step * (reach * forward * recover - 6 * Math.sin(Math.PI * wind) - 12 * recoil),
   )
 }
-function impact(m, n, c, kind) {
+function impact(m, n, c, kind, source) {
   const crit = kind === 'sword' && !!swing?.critical
   if (crit) motion.shakeAt = runtime.t
   m.kick = crit ? 17 : kind === 'other' ? 3 : 8
@@ -41,6 +41,8 @@ function impact(m, n, c, kind) {
   runtime.fx.push({
     t: runtime.t,
     impact: true,
+    source,
+    origin: fighterX(),
     x: m.x - (m.b ? 47 : m.k === 3 ? 26 : 15),
     y: m.b ? 240 : m.k === 3 ? 266 : 290,
     c: tone,

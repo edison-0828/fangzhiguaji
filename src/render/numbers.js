@@ -1,3 +1,4 @@
+import { accent } from './accents.js'
 import { placeLabel } from './label-layout.js'
 import { C } from '../ui/dom.js'
 import { runtime } from '../core/session.js'
@@ -48,9 +49,11 @@ function drawHits() {
   if (a < 0.25 && swing.mode !== 3) cutTrail(a)
   for (let f of runtime.fx) {
     let age = runtime.t - f.t
+    if (f.impact || f.guard) accent(f, age)
     if (f.impact) {
       contact(f, age / 0.22)
-      if (!reduceFX.matches) flecks(f.x, f.y, age / 0.3, f.crit ? 12 : 6, f.c)
+      if (!reduceFX.matches)
+        flecks(f.x, f.y, age / 0.3, f.crit ? 12 : f.kind === 'other' ? 2 : 4, f.c)
     }
     if (f.received && !reduceFX.matches)
       flecks(f.x + 24, 265, age / 0.34, f.big ? 18 : 10, f.guard ? '#77ccff' : '#ff8c62')

@@ -1,13 +1,16 @@
+import { gearMultiplier } from '../equipment/traits.js'
+import { equippedBase } from '../equipment/items.js'
 import { payout, health } from '../core/balance.js'
 import { toast, beep } from '../ui/feedback.js'
 import { repaint } from '../equipment/bag.js'
 import { drop, slotsUsed } from '../equipment/items.js'
 import { relicDrop } from '../world/rewards.js'
-import { pass, eff } from '../skills/model.js'
-import { quest, home } from '../camp/model.js'
+import { heal, startCombat, trigger } from './effects.js'
+import { hitTarget, recordDamage, summarize } from './events.js'
+import { quest } from '../camp/model.js'
 import { impact, defeated } from './impacts.js'
-import { area, regions, lord } from '../world/model.js'
-import { max } from '../character/stats.js'
+import { area, regions, lord, bossReady, moveStage } from '../world/model.js'
+import { max, stat } from '../character/stats.js'
 import { panel } from '../ui/pages.js'
 import { resultPanel } from '../ui/sheets.js'
 import { draw } from '../render/battle.js'
@@ -34,9 +37,15 @@ function spawn(b = false, nextWave = false) {
       m,
       a: 1.8 + i * 0.95,
       age: 0,
+      strikes: 0,
+      lastHeavy: false,
       x: b ? 289 : i ? 531 : 444,
       fire: 0,
       burn: 0,
+      embers: 0,
+      shock: 0,
+      chargedFor: 0,
+      frozen: 0,
       flash: -5,
     }
   })
@@ -45,7 +54,8 @@ function spawn(b = false, nextWave = false) {
   runtime.hit = 0.65
   if (!nextWave) runtime.shield = 0
   runtime.wait = encounter.dead = 0
-  encounter.elapsed = encounter.taken = 0
+  encounter.elapsed = 0
+  startCombat(b)
   runtime.fx = []
 }
 function pop(v, x, y, c = '#ffe367') {
@@ -57,13 +67,18 @@ function finish(win, loot = '') {
     win,
     loot,
     stage: s.stage,
+    remaining: runtime.e.h,
     percent: Math.ceil((runtime.e.h / runtime.e.m) * 100),
     elapsed: encounter.elapsed.toFixed(1),
-    taken: encounter.taken,
+    taken: encounter.report.taken,
+    stats: summarize(encounter.report, encounter.elapsed),
+    reason: win ? '' : encounter.cause || '时间耗尽',
   }
   if (win) clearStage()
   save()
   D.close()
+  $('#conditions').innerHTML = ''
+  $('#conditions').v = ''
   grove.win()
   draw()
   showResult()
@@ -72,6 +87,8 @@ function showResult() {
   resultPanel()
 }
 function continueFight(retry) {
+  if (!result) return
+  if (retry && result.win) moveStage(result.stage)
   result = null
   s.hp = max()
   spawn()
@@ -79,14 +96,30 @@ function continueFight(retry) {
   save()
   if (retry) challenge()
 }
-function damage(n, c, m = runtime.e, kind = 'other') {
+function damage(n, c, m = runtime.e, source = '普攻', critical = false, drain = 0) {
   if (!m.h || runtime.wait || result) return
-  if (m.b && area() === 1 && m.age % 8 < 2) n = Math.round(n * 0.55)
-  m.h = Math.max(0, m.h - n)
+  const basic = source === '普攻'
+  if (critical && equippedBase(7)) n = Math.round(n * 1.15)
+  if (!basic) n = Math.round(n * gearMultiplier(source, s.gear, s.copies))
+  const actual = hitTarget(m, n, m.b && area() === 1 && m.age % 8 < 2)
+  if (m.b) recordDamage(encounter.report, source, actual, critical)
   m.flash = runtime.t
-  impact(m, n, c, kind)
-
-  if (m.h) return
+  impact(
+    m,
+    actual,
+    c,
+    basic ? 'sword' : ['反伤', '灼烧', '感电'].includes(source) ? 'other' : 'spell',
+    source,
+  )
+  if (basic) heal(Math.round((actual * stat(4)) / 100), 45, 171)
+  if (drain) heal(Math.round(actual * drain), 47, 151)
+  const lethal = !m.h
+  if (basic) {
+    trigger('attack', { m, critical })
+    if (critical && m.h) trigger('crit', { m })
+  }
+  // A nested discharge settles its own kill.
+  if (!lethal) return
   m.down = runtime.t
   let oldCount = s.bag.length
   quest(m.b)
@@ -95,7 +128,7 @@ function damage(n, c, m = runtime.e, kind = 'other') {
   const rewardAmount = payout(s.stage, m.b)
   s.bank += rewardAmount.gold
   s.ex += rewardAmount.xp
-  s.hp = Math.min(max(), s.hp + 185 + (home.buddy === 1 ? 50 : 0) + (pass(12) ? eff(12) : 0))
+  trigger('kill', { m })
   if (m.b) {
     let reward = relicDrop()
     defeated(m, oldCount)
@@ -125,7 +158,7 @@ function challenge() {
     toast('已返回' + regions[area()])
     return
   }
-  if (s.count < 5) {
+  if (!bossReady()) {
     toast(lord() + ' · 再击败 ' + (5 - s.count) + ' 只怪物')
     return
   }

@@ -1,8 +1,9 @@
+import { plan } from '../skills/model.js'
+import { battleReport, failureAdvice } from './report.js'
 import { payout, forgeCost, oreCost } from '../core/balance.js'
 import { afterClaim, idleReward, requiredXp } from '../core/yield.js'
-import { region, headshots, lords, code, signs } from '../world/model.js'
+import { region, headshots, lords, code } from '../world/model.js'
 import { result } from '../combat/encounter.js'
-import { evo, branches, eff } from '../skills/model.js'
 import { details, nav } from '../character/panel.js'
 import { comma, timeText, compact } from './format.js'
 import { $, D } from './dom.js'
@@ -99,94 +100,42 @@ function statInfo(j) {
       : '<p>' + txt + '</p>',
   )
 }
-function skillHint(i, l) {
-  let branch = i < 8 ? evo(i) : 0
-  let note = branch
-    ? '已选 · ' + branches[i][branch - 1]
-    : i < 8
-      ? l < 3
-        ? '3 级可进化'
-        : '可选进化分支'
-      : '装备后生效'
-  if (l === 5) return note + '　·　已满级'
-  let label = [
-    '伤害',
-    '群伤',
-    '治疗',
-    '伤害',
-    '主目标',
-    '群伤',
-    '伤害',
-    '群伤',
-    '攻击',
-    '灼烧',
-    '减伤',
-    '冷却缩减',
-    '击杀回血',
-    '暴击率',
-  ][i]
-  let factor =
-    branch === 1 && i === 1
-      ? 1.6
-      : branch === 2 && i === 4
-        ? 1.5
-        : branch === 2 && i === 5
-          ? 2
-          : branch === 2 && i === 6
-            ? 1.6
-            : 1
-  let amount = +(eff(i, l + 1) * factor).toFixed(1) + (i === 2 && branch === 2 ? 350 : 0)
-  return '下一级' + label + ' ' + amount + ([2, 8, 12].includes(i) ? '' : '%') + '　·　' + note
-}
 function resultPanel() {
   nav(2)
   runtime.page = 8
   let r = result,
     z = region(r.stage),
     reward = payout(r.stage, true),
-    fail =
-      afterClaim(s).lv > s.lv
-        ? '先领宝箱升至 Lv.' + afterClaim(s).lv + '，再来挑战。'
-        : s.gold >= forgeCost(s.forge) || s.stock[0] >= oreCost(s.forge)
-          ? '营地可强化武器至 +' + (s.forge + 1) + '，攻击 +24。'
-          : s.gold + s.bank >= forgeCost(s.forge)
-            ? '领取宝箱后可强化武器至 +' + (s.forge + 1) + '。'
-            : r.elapsed >= 60
-              ? '时间耗尽，试试换用高伤害技能。'
-              : '重击前施放森之守护，或换用铁卫。'
-  D.innerHTML =
-    '<center><h3>✦ ' +
-    (r.win ? '讨伐成功' : '挑战失败') +
-    ' ✦</h3><img class=crest src="' +
-    headshots[z] +
-    '"><strong>' +
-    lords[z] +
-    '　' +
-    code(r.stage) +
-    '</strong><div class=summaryLine><span>耗时<b>' +
-    r.elapsed +
-    ' 秒</b></span><span>承受伤害<b>' +
-    comma(r.taken) +
-    '</b></span><span>首领生命<b>' +
-    r.percent +
-    '%</b></span></div>' +
-    (r.win
-      ? '<div class=note><strong>' +
-        r.loot +
-        '</strong><br>晶石 +5 已到账<br>金币 +' +
-        comma(reward.gold) +
-        '、经验 +' +
-        comma(reward.xp) +
-        ' 已存入宝箱</div><p>' +
-        r.notice +
-        '</p>'
-      : '<div class=note>' + signs[z] + '<br>' + fail + '</div>') +
-    '<p id="restNote">结算期间按离线效率累计收益</p><button class=gold onclick="continueFight(false)">' +
-    (r.win ? '继续冒险' : '返回战场') +
-    '</button> ' +
-    (r.win ? '' : '<button class=frame onclick="continueFight(true)">再次挑战</button>') +
-    '</center>'
+    fail = r.win ? '' : failureAdvice(r, plan(), s.auto, z)
+  const extra =
+    afterClaim(s).lv > s.lv
+      ? '可领宝箱升至 Lv.' + afterClaim(s).lv
+      : s.gold >= forgeCost(s.forge) || s.stock[0] >= oreCost(s.forge)
+        ? '营地可强化武器 · 攻击 +24'
+        : s.gold + s.bank >= forgeCost(s.forge)
+          ? '领取宝箱后可强化武器'
+          : ''
+  const title = r.win ? '讨伐成功' : '挑战失败'
+  D.setAttribute('aria-label', title)
+  D.innerHTML = `<div class="bossReport">
+  <div class="reportHead"><img class="crest" alt="" src="${headshots[z]}"><div><h3 class="${r.win ? '' : 'loss'}">${title}</h3>${lords[z]}　${code(r.stage)}</div></div>
+  <div class="reportBody">
+  ${fail}
+  ${battleReport(r)}
+  ${
+    r.win
+      ? `<div class="reportLoot"><strong>${r.loot}</strong><br>${r.first ? '首通晶石 +' + r.gems + ' 已到账' : '重复讨伐 · 首通晶石已领取'} · ${r.notice}<br>金币 +${comma(reward.gold)}、经验 +${comma(reward.xp)} 已存入宝箱</div>`
+      : `<div class="reportNext">${extra}</div>`
+  }
+  </div>
+  <div id="restNote">结算期间按离线效率累计收益</div>
+  <div class="reportButtons"><button class="${r.win ? 'gold' : 'frame'}" onclick="continueFight(false)">${r.win ? '继续冒险' : '返回战场'}</button>
+    ${r.win ? '' : '<button class="gold" onclick="continueFight(false);panel(3)">调整技能</button>'}
+    <button class=frame onclick="continueFight(true)">${r.win ? '再战本关' : '再次挑战'}</button></div>
+  </div>`
   D.showModal()
+  D.scrollTop = 0
+  D.querySelector('.reportButtons .gold').focus({ preventScroll: true })
   $('#toast').textContent = ''
 }
-export { skillHint, statInfo, resultPanel, treasure, updateChest, incomeHtml }
+export { statInfo, resultPanel, treasure, updateChest, incomeHtml }

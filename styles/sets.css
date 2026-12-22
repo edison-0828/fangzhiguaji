@@ -1,0 +1,315 @@
+#buildGuide .kitTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1cqw;
+}
+#buildGuide .kitTabs button {
+  font-size: 0.91em;
+  padding: 0;
+  min-height: 4.55cqh;
+  white-space: nowrap;
+}
+#buildGuide:is([data-mode='3'], [data-mode='4']) {
+  --kit: #b3c7ff;
+  --wash: #283455;
+}
+#buildGuide[data-mode='5'] {
+  --kit: #ff9b98;
+  --wash: #4c2437;
+}
+#buildGuide[data-mode='6'] {
+  --kit: #96e5ff;
+  --wash: #173f53;
+}
+#buildGuide {
+  gap: 0.78cqh;
+}
+#buildGuide .kitIntro {
+  padding: 0.72cqh 1.7cqw;
+}
+#buildGuide .kitRow {
+  padding-top: 0.52cqh;
+}
+#buildGuide .kitActions {
+  position: sticky;
+  bottom: 0;
+  background: #0a172b;
+  padding-block: 0.5cqh;
+}
+#buildGuide .kitTabs button[aria-pressed='true'] {
+  color: var(--kit);
+  border-color: var(--kit);
+}
+.setPreview,
+.filterSet {
+  display: grid;
+  gap: 0.45cqh;
+  background: #0c192e;
+  padding: 1cqh 2cqw;
+  border: 1px solid #546783;
+  margin: 1cqh 0;
+}
+.setPreview strong,
+.setName {
+  color: #8cecd6;
+}
+dialog .setPreview small,
+dialog .compareTile small {
+  display: block;
+  font-size: min(3.25cqw, 1.9cqh);
+}
+dialog .setPreview small.up,
+dialog .collected .up {
+  color: #91f5be;
+}
+dialog .setPreview small.down {
+  color: #ff9686;
+}
+dialog .compareTile .relicPower,
+dialog .relicBook .relicPower {
+  color: #ffdb8c;
+}
+#cells .setMark {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  background: #082930ef;
+  border: 1px solid #55b6aa;
+  color: #b1ffe2;
+  font-size: 2.6cqw;
+  padding: 0 0.38cqw;
+}
+#gearFilter .filterSet {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.filterSet select {
+  font: inherit;
+  background: #162b49;
+  color: #9cf7da;
+  padding: 0.7cqh 2cqw;
+  border: 1px solid #558ba6;
+}
+dialog[open]:has(.gearScroll) {
+  display: flex;
+  flex-direction: column;
+  max-height: 82%;
+  overflow: hidden;
+  padding-bottom: 1.3cqh;
+}
+dialog:has(.gearScroll) :is(.gearActions, h3) {
+  flex: none;
+}
+dialog[open]:has(.gearScroll) > .dismiss {
+  position: absolute;
+  right: 1.4cqw;
+  margin: 0;
+}
+.gearScroll {
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+.gearScroll,
+.gearScroll * {
+  touch-action: pan-y;
+}
+.gearScroll .compareTile {
+  gap: 0.25cqh;
+  padding: 0.7cqh 0;
+}
+.gearScroll .compareTile .item {
+  width: min(13cqw, 7cqh);
+}
+.gearScroll .deltas > div {
+  padding: 0.6cqh 0;
+}
+.gearScroll .compareTile small {
+  font-size: min(3.05cqw, 1.77cqh);
+}
+.rollList {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5cqh 1cqw;
+}
+.rollList small:only-child {
+  grid-column: 1/-1;
+}
+.compareTile {
+  text-align: center;
+  align-content: start;
+  font-size: min(3.6cqw, 2cqh);
+  padding-inline: 1cqw;
+}
+.rollList {
+  color: #cce2ff;
+  line-height: 1.44;
+}
+#world:not([hidden]) ~ dialog:has(#tracker) {
+  max-height: 79%;
+  padding: 0 4cqw 1.5cqh;
+}
+#tracker {
+  font-size: min(3.6cqw, 2cqh);
+}
+.setGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6cqw;
+  margin-top: 0.8cqh;
+}
+#tracker .setGrid button {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  text-align: left;
+  padding: 1cqh 2cqw;
+  color: #ffe6bd;
+}
+#tracker .setGrid .rune {
+  width: min(10cqw, 5.5cqh);
+  flex: none;
+}
+#tracker .setGrid button[aria-pressed='true'] {
+  border-color: #78eacb;
+  background: linear-gradient(#1f5551, #103035);
+}
+#tracker .setGrid small {
+  display: block;
+  font-size: 0.88em;
+}
+.collected {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.55cqh;
+  font-size: 0.92em;
+  color: #a0b5d5;
+  text-align: center;
+}
+#tracker p {
+  font-size: 0.94em;
+  color: #cad7ec;
+}
+.relicBook .focusLink {
+  width: 100%;
+  margin-top: 0.8cqh;
+  color: #a5f9e1;
+  border-color: #6ec5ac;
+}
+#world:not([hidden]) ~ dialog .relicRow {
+  min-height: 10cqh;
+}
+#tools button:last-child {
+  max-width: 43%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ratingBox {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4cqh 1cqw;
+  background: #102b39;
+  color: #a4f3e6;
+  border-left: 3px solid #60ddcb;
+  padding: 0.85cqh 1.6cqw;
+  font-size: min(3.35cqw, 1.9cqh);
+}
+.ratingBox.caution {
+  background: #40232b;
+  border-color: #ff9377;
+  color: #ffc29a;
+}
+.ratingBox div {
+  color: #d4e5ff;
+  margin-left: auto;
+}
+.ratingBox .up {
+  color: #96ffcc;
+}
+.ratingBox .down,
+.riskNote {
+  color: #ff9f89;
+}
+#cells .cell .better.risk {
+  color: #ffcdab;
+  border-color: #f7a379;
+  background: #592334;
+}
+#cells .setMark i,
+.gearScroll .prime {
+  color: #ffda77;
+  font-style: normal;
+}
+.gearScroll .cap {
+  color: #a8bbd6;
+}
+.gearScroll .rollList {
+  grid-template-columns: 1fr;
+  width: 100%;
+  gap: 0;
+  line-height: 1.32;
+}
+.gearScroll .compareTile small {
+  font-size: min(3.25cqw, 1.84cqh);
+}
+.gearScroll .rollList small {
+  font-variant-numeric: tabular-nums;
+}
+.gearScroll .compareTile .item {
+  width: min(11cqw, 6.2cqh);
+}
+dialog[open]:has(.gearScroll) {
+  max-height: 86%;
+}
+
+#summary button {
+  line-height: 1.3;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 0;
+}
+.powerPanel {
+  font-size: min(3.6cqw, 2cqh);
+}
+.powerPanel > small {
+  color: #baccdf;
+  line-height: 1.6;
+}
+.scoreSplit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5cqw;
+  margin-bottom: 0.85cqh;
+}
+.scoreSplit > div {
+  padding: 1.3cqh;
+  text-align: center;
+  border: 1px solid #536785;
+  background: linear-gradient(#243b60, #12223e);
+  color: #cadcf7;
+}
+.scoreSplit b {
+  display: block;
+  color: #ffdb87;
+  font-size: 1.55em;
+}
+.scoreSplit > div + div b {
+  color: #94efce;
+}
+.gearScroll .setPreview {
+  font-size: min(3.6cqw, 2cqh);
+}
+.gearScroll .compareNote {
+  margin: 0.5cqh 0;
+}
+#inspect .itemActions button {
+  white-space: nowrap;
+}

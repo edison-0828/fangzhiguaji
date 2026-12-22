@@ -162,3 +162,176 @@
 #stage.battle {
   cursor: default;
 }
+
+/* Region scouting, boss rewards and stored equipment. */
+#world:not([hidden]) {
+  grid-template-rows: 8.5% 54% 37.5%;
+}
+#worldHead #charted button {
+  padding: 0.7cqh 1.6cqw;
+  font-size: min(3.35cqw, 1.95cqh);
+  min-height: 4.8cqh;
+  text-align: center;
+}
+#land .node.active small {
+  display: block;
+  color: #9de5ff;
+  font-size: min(3cqw, 1.65cqh);
+  margin-top: 0.3cqh;
+}
+#land .node.active.focus small {
+  color: #65391c;
+}
+#world #zonePanel {
+  padding: 0.8cqh 3.6cqw;
+  gap: 0.38cqh;
+  overflow-y: auto;
+}
+#zonePanel > * {
+  flex-shrink: 0;
+}
+#zoneTitle strong {
+  color: #ffdc97;
+}
+#zoneTitle strong small {
+  font-size: min(3.15cqw, 1.8cqh);
+  color: #8ee8cd;
+  margin-left: 1cqw;
+}
+#world #zoneInfo {
+  padding: 0.35cqh 0;
+  line-height: 1.45;
+  font-size: min(3.48cqw, 1.91cqh);
+  border-bottom: 0;
+}
+#zoneInfo strong {
+  color: #ffdc97;
+}
+#zoneInfo small,
+#zoneLoot small {
+  font-size: min(3.2cqw, 1.8cqh);
+  color: #c6d7ef;
+}
+#zoneLoot button,
+.relicRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  gap: 2.7cqw;
+  font-size: min(3.5cqw, 1.97cqh);
+  line-height: 1.48;
+}
+#zoneLoot button {
+  padding: 0.75cqh 2.2cqw;
+  background: linear-gradient(105deg, #50372299, #172847);
+  border: 1px solid #92704d;
+  box-shadow: inset 0 0 0 1px #091629;
+}
+#zoneLoot .item,
+.relicRow .item {
+  width: min(11cqw, 5.8cqh);
+  flex: none;
+}
+#zoneLoot strong,
+.relicRow strong {
+  color: #ffcd75;
+}
+#zoneLoot small,
+.relicRow small {
+  display: block;
+}
+#zoneLoot button > span,
+.relicRow > span {
+  margin-left: auto;
+  color: #ffdf95;
+  font-size: min(3.28cqw, 1.8cqh);
+}
+#world #departRow {
+  gap: 1.6cqw;
+  padding-top: 0.48cqh;
+}
+#world #departRow small {
+  font-size: min(2.96cqw, 1.7cqh);
+  line-height: 1.55;
+  color: #c8d8f4;
+  flex: 1;
+}
+#world #departRow small b {
+  font-size: min(3.4cqw, 1.9cqh);
+  color: #90f6cb;
+}
+#world #departRow button {
+  width: 27%;
+  font-size: min(3.55cqw, 2.1cqh);
+  height: 5.65cqh;
+}
+#mapChallenge:disabled {
+  color: #c8dbf6;
+  opacity: 1;
+}
+#world:not([hidden]) ~ dialog:has(.relicBook) {
+  max-height: 79%;
+  padding: 0 4cqw 1.5cqh;
+}
+#world:not([hidden]) ~ dialog:has(.relicBook) h3 {
+  text-align: center;
+}
+.relicBook .relicRow {
+  border-top: 1px solid #415276;
+  padding: 1.15cqh 0.6cqw;
+  min-height: 8.6cqh;
+}
+.relicBook .relicRow small,
+.relicBook p {
+  color: #bfd4f3;
+  font-size: min(3.4cqw, 1.9cqh);
+  line-height: 1.5;
+}
+.relicBook .relicRow b {
+  display: block;
+  color: #89ffd4;
+}
+.relicSummary {
+  text-align: center;
+  padding: 1cqh 0;
+  color: #94f1d2;
+  font-size: min(3.7cqw, 2.1cqh);
+  background: #07152e;
+  margin-bottom: 0.8cqh;
+}
+.relicActions {
+  display: flex;
+  gap: 2cqw;
+  margin: 1.4cqh 0;
+}
+.relicActions button {
+  flex: 1;
+}
+#world:not([hidden]) ~ #toast {
+  bottom: 77%;
+}
+#worldHead #charted .gold {
+  color: #431b0e;
+  text-shadow: 0 1px #fff2bb;
+}
+#frontier {
+  position: absolute;
+  bottom: 3%;
+  right: 3%;
+  padding: 0 2.3cqw;
+  min-height: 4.9cqh;
+  font-size: min(3.5cqw, 2cqh);
+  color: #ffe9a9;
+}
+#atlasButton.pendingRelics:after {
+  content: '';
+  position: absolute;
+  right: -0.7cqw;
+  top: -0.7cqw;
+  width: 2.5cqw;
+  height: 2.5cqw;
+  border: 1px solid #ffe399;
+  background: #ef4f30;
+  border-radius: 50%;
+}

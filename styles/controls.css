@@ -130,19 +130,6 @@ button.gold {
   font-size: 3.55cqw;
   color: var(--cream);
 }
-#rt button:first-child,
-#pack > .flex:first-child button:first-child,
-#sHead button:first-child,
-#tHeader button:first-child,
-#worldHead button:first-child {
-  font-size: 3.7cqw;
-  letter-spacing: 0;
-  justify-self: start;
-  min-width: 17cqw;
-  text-align: left;
-  color: var(--cream);
-  height: 100%;
-}
 #role {
   grid-template-rows: 9% 10% 45% 25% 11%;
 }

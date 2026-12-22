@@ -4,7 +4,8 @@ import { home } from '../camp/model.js'
 import { bonus } from '../equipment/items.js'
 import { s } from '../core/save.js'
 import { eq } from '../equipment/catalog.js'
-const stat = (i) => eq[s.gear[i]][2],
+const stat = (i) =>
+    eq[s.gear[i]][2] + (i === 7 ? bonus(3) : i === 4 ? bonus(4) : i === 5 ? bonus(5) : 0),
   max = () =>
     2000 +
     bonus(1) +

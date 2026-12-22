@@ -253,31 +253,7 @@ dialog p {
 }
 #scene {
   overflow: hidden;
-  background: #102348;
-}
-#scene:before,
-#scene:after {
-  content: '';
-  position: absolute;
-  inset: 0 -3%;
   background: #142642;
-  animation: drift 13s ease-in-out infinite alternate;
-  pointer-events: none;
-}
-#scene:after {
-  inset: 0 -6%;
-  mask-image: linear-gradient(transparent 83%, black 90%);
-  animation-duration: 7s;
-  filter: brightness(0.85);
-  z-index: 0;
-}
-@keyframes drift {
-  from {
-    transform: translateX(-2%);
-  }
-  to {
-    transform: translateX(2%);
-  }
 }
 canvas {
   position: relative;
@@ -445,9 +421,6 @@ footer .sel {
 }
 #income {
   min-width: 42cqw;
-}
-#scene:after {
-  mask-image: linear-gradient(transparent 86%, black 89%);
 }
 #role {
   position: absolute;

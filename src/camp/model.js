@@ -15,6 +15,11 @@ const town = $('#town'),
     [77, 86],
   ]
 s.village ??= { mine: 1, ore: 2, stamp: Date.now(), tower: 0, party: [], buddy: -1 }
+const shopLimit = 3,
+  hireFee = 650,
+  fireFee = 10,
+  towerMax = 5,
+  mineMax = 6
 const home = s.village,
   buddies = ['巡林人 · 艾拉', '橘猫 · 麦穗', '锻造师 · 布鲁'],
   perks = ['普攻暴击率 +5%', '击败敌人额外恢复 50 生命', '攻击力 +25'],
@@ -38,8 +43,8 @@ function quest(boss) {
   for (let j = 0; j < 3; j++)
     if (j !== 2 || boss) home.jobs[j] = Math.min(targets[j], home.jobs[j] + 1)
 }
-const mineRate = () => 6 + 3 * (home.mine - 1),
-  mineCap = () => 12 * mineRate(),
+const mineRate = (level = home.mine) => 6 + 3 * (level - 1),
+  mineCap = (level = home.mine) => 12 * mineRate(level),
   mineFee = () => 650 * home.mine,
   towerFee = () => 800 * (home.tower + 1)
 function accrue(now = Date.now()) {
@@ -54,6 +59,11 @@ function villageTime() {
   return (campState.townTime % 180) / 180
 }
 export {
+  shopLimit,
+  hireFee,
+  fireFee,
+  towerMax,
+  mineMax,
   localDay,
   accrue,
   home,

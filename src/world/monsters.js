@@ -1,3 +1,4 @@
+import { windingUp, covered } from '../combat/timing.js'
 import { grove } from '../render/bosses.js'
 import { result } from '../combat/encounter.js'
 import { queueBar } from '../render/battle.js'
@@ -33,22 +34,12 @@ async function monstersReady() {
   let img = new Image()
   img.src = assetmonsters
   await img.decode()
-  let a = document.createElement('canvas')
-  a.width = a.height = 1254
-  let c = a.getContext('2d')
-  c.drawImage(img, 0, 0, 1254, 1254)
-  let raw = c.getImageData(0, 0, 1254, 1254),
-    p = raw.data
-  for (let i = 0; i < p.length; i += 4)
-    if (p[i] > 115 && p[i + 2] > 120 && p[i + 1] < 45 && Math.abs(p[i] - p[i + 2]) < 64)
-      p[i + 3] = 0
-  c.putImageData(raw, 0, 0)
-  mapState.landSheet = a
+  mapState.landSheet = img
   monsters.forEach((row, z) => {
     let [x, y, w, h] = row[2],
       f = document.createElement('canvas')
     f.width = f.height = 128
-    f.getContext('2d').drawImage(a, x, y, w, h, 0, 64 - (64 * h) / w, 128, (128 * h) / w)
+    f.getContext('2d').drawImage(img, x, y, w, h, 0, 64 - (64 * h) / w, 128, (128 * h) / w)
     headshots[z + 1] = f.toDataURL()
   })
   updateScene()
@@ -84,12 +75,12 @@ function bossStatus() {
   if (result || !runtime.e.b) return ''
   if (!area()) {
     if (runtime.e.age < 1.04) return '✦ 紫冠树王 · 破土降临 ✦'
-    if (runtime.e.age + runtime.e.a > 4 && runtime.e.a <= 1.45)
+    if (windingUp(runtime.e))
       return (
         '树根重击　' +
         runtime.e.a.toFixed(1) +
         ' 秒' +
-        (runtime.shield >= runtime.e.a ? '　护盾生效' : '　注意防护')
+        (covered(runtime.e, runtime.shield) ? '　护盾生效' : '　注意防护')
       )
     if (runtime.e.h < runtime.e.m * 0.35) return '✦ 紫冠树王 · 残血 ✦'
     return ''

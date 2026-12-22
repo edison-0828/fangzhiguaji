@@ -1,4 +1,4 @@
-import { C } from '../ui/dom.js'
+import { C, sheet as atlas } from '../ui/dom.js'
 import { runtime } from '../core/session.js'
 import { updateScene, paintMap } from '../world/map.js'
 import { headshots } from '../world/model.js'
@@ -14,22 +14,10 @@ const rects = [
   [428, 940, 218, 211],
   [739, 792, 488, 363],
 ]
-let atlas = document.createElement('canvas')
-atlas.width = atlas.height = 1254
-let extra = document.createElement('canvas'),
-  source = new Image()
-source.src = assetextras
+const extra = new Image()
+extra.src = assetextras
 async function keyArt() {
-  await source.decode()
-  extra.width = extra.height = 1254
-  let c = extra.getContext('2d')
-  c.drawImage(source, 0, 0, 1254, 1254)
-  let im = c.getImageData(0, 0, 1254, 1254),
-    p = im.data
-  for (let i = 0; i < p.length; i += 4)
-    if (p[i] > 130 && p[i + 2] > 130 && p[i + 1] < 52 && Math.abs(p[i] - p[i + 2]) < 72)
-      p[i + 3] = 0
-  c.putImageData(im, 0, 0)
+  await extra.decode()
   let head = document.createElement('canvas')
   head.width = head.height = 96
   head.getContext('2d').drawImage(extra, 945, 339, 300, 265, 0, 0, 96, 96)

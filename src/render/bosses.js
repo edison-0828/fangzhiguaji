@@ -1,3 +1,4 @@
+import { heavyNext, windingUp, warningTime, covered } from '../combat/timing.js'
 import { rects, atlas } from './atlas.js'
 import { s } from '../core/save.js'
 import { queueBar } from './battle.js'
@@ -96,13 +97,13 @@ const grove = (() => {
       return (
         '✦ ' + lords[z] + ' · ' + ['', '岩层破裂', '幽冥降临', '熔岩喷发', '凌空降落'][z] + ' ✦'
       )
-    if (m.age + m.a > 4 && m.a <= 1.45)
+    if (windingUp(m))
       return (
         titles[z] +
         '  ' +
         m.a.toFixed(1) +
         ' 秒  ' +
-        (runtime.shield >= m.a ? '护盾生效' : '注意防护')
+        (covered(m, runtime.shield) ? '护盾生效' : '注意防护')
       )
     if (z === 2 && m.age % 6 >= 4)
       return '汲魂 · ' + (6 - (m.age % 6)).toFixed(1) + ' 秒后恢复 4% 生命'
@@ -274,7 +275,7 @@ const grove = (() => {
   }
   function guardian(m, z, dt) {
     const age = m.age,
-      wind = sat(1 - m.a / (age + m.a > 4 ? 1.3 : 0.54)),
+      wind = sat(1 - m.a / (heavyNext(m) ? 1.3 : 0.54)),
       strike = dt < 0.35
     const fallen = !m.h,
       fall = active() ? finale : 0,
@@ -365,7 +366,7 @@ const grove = (() => {
   }
   function heavyFX(z, dt) {
     let u = dt / 0.52,
-      strong = runtime.e.age > 4
+      strong = runtime.e.lastHeavy
     C.save()
     C.globalAlpha *= 1 - u * u
     const H = (strong ? 1 : 0.56) * sin(pi * u)
@@ -558,20 +559,21 @@ const grove = (() => {
     C.restore()
   }
   function warning(m) {
-    if (!m.b || !m.h || m.age + m.a < 4 || m.a > 1.45) return
-    const u = sat(1 - m.a / 1.45)
+    if (!windingUp(m)) return
+    const u = sat(1 - m.a / warningTime)
     C.save()
-    C.globalAlpha = 0.67 + 0.23 * sin(runtime.t * 17)
-    C.fillStyle = '#a60935a8'
+    const safe = covered(m, runtime.shield)
+    C.globalAlpha = reduceFX.matches ? 0.8 : 0.76 + 0.13 * sin(runtime.t * 10)
+    C.fillStyle = safe ? '#12436bbe' : '#8c072abf'
     C.fillRect(0, 307, 206, 22)
-    C.fillStyle = '#ff6339a8'
+    C.fillStyle = safe ? '#10bebdad' : '#ff6339ae'
     C.fillRect(0, 307, 206 * u, 22)
-    C.fillStyle = '#ffdd7b'
+    C.fillStyle = safe ? '#a6fffa' : '#ffdd7b'
     C.fillRect(0, 307, 206, 2)
     C.fillRect(0, 328, 206, 2)
     for (let j = 0; j < 7; j++) {
       let x = 12 + 29 * j
-      line('#ffed9d', 2, [x + 5, 315, x, 319, x + 5, 323])
+      line(safe ? '#a6fffa' : '#ffed9d', 2, [x + 5, 315, x, 319, x + 5, 323])
     }
     C.restore()
   }
@@ -605,7 +607,7 @@ const grove = (() => {
       dt = runtime.t - (m.struck ?? -6),
       crit = m.h < m.m * 0.35,
       down = !m.h
-    const wind = sat(1 - m.a / (age + m.a > 4 ? 1.25 : 0.59)),
+    const wind = sat(1 - m.a / (heavyNext(m) ? 1.25 : 0.59)),
       slam = dt < 0.34
     const y = 324 + Math.round(112 * (1 - ease(age / 0.48)) + sin(runtime.t * 4) * 2)
     const rise = age < 0.52,
@@ -668,7 +670,7 @@ const grove = (() => {
     if (dt < 0 || dt > 0.52) return
     if (zone()) return heavyFX(zone(), dt)
     let u = dt / 0.53,
-      heavy = runtime.e.age > 4
+      heavy = runtime.e.lastHeavy
     C.save()
     C.globalAlpha = 1 - u * u
     for (let j = 0; j < (heavy ? 6 : 3); j++) {
@@ -744,7 +746,19 @@ const grove = (() => {
     }
     return true
   }
-  return { actor, zone, alertText, warning, attackFX, mode, reset, win, after, active }
+  return {
+    actor,
+    zone,
+    alertText,
+    warning,
+    attackFX,
+    mode,
+    reset,
+    win,
+    after,
+    active,
+    finaleTime: () => finale,
+  }
 })()
 
 export { grove }

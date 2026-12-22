@@ -1,12 +1,12 @@
 import { expandLegacyBag } from './core/balance.js'
 import { afterClaim } from './core/yield.js'
-import { panel } from './ui/pages.js'
+import { panel, goBack } from './ui/pages.js'
 import { frame } from './core/loop.js'
 import { hud } from './ui/hud.js'
 import { resume, save } from './core/persistence.js'
 import { spawn, result } from './combat/encounter.js'
 import { monstersReady } from './world/monsters.js'
-import { keyArt, atlas } from './render/atlas.js'
+import { keyArt } from './render/atlas.js'
 import { paintBag } from './equipment/bag.js'
 import { dismissSheet } from './ui/dialog.js'
 import { cast } from './skills/cast.js'
@@ -27,14 +27,7 @@ $('#settings').innerHTML = icon(805, 32, 95, 93, '10cqw')
 $('footer').innerHTML = [40, 220, 394, 578, 756]
   .map(
     (x, i) =>
-      '<button onclick="panel(' +
-      i +
-      ')" class="' +
-      (i == 2 ? 'sel' : '') +
-      '">' +
-      icon(x, 1567, 122, 99, 'min(13cqw,6.8cqh)') +
-      tabs[i] +
-      '</button>',
+      `<button onclick="panel(${i}, 'tab')" class="${i === 2 ? 'sel' : ''}">${icon(x, 1567, 122, 99, 'min(13cqw,6.8cqh)')}${tabs[i]}<b class="noticeDot" aria-hidden="true"></b></button>`,
   )
   .join('')
 $('section').innerHTML =
@@ -111,7 +104,7 @@ document.querySelectorAll('section button').forEach((a, i) => {
         names[id] +
         ' · Lv.' +
         level(id) +
-        ' · ' +
+        ' · 总冷却 ' +
         delay(id) +
         ' 秒</strong><br>' +
         desc(id) +
@@ -136,6 +129,7 @@ D.addEventListener('close', () => {
   }
 })
 $('article').dataset.page = 2
+$('footer .sel').setAttribute('aria-current', 'page')
 
 if (s.hp === 2100 && s.lv === 28 && s.gear[1] === 1 && s.mode !== 2 && s.total === 0) s.hp = max()
 keyArt()
@@ -143,17 +137,7 @@ monstersReady()
 spawn()
 resume()
 hud()
-sheet.decode().then(() => {
-  let c = atlas.getContext('2d')
-  c.drawImage(sheet, 0, 0)
-  let im = c.getImageData(0, 0, 1254, 1254),
-    p = im.data
-  for (let i = 0; i < p.length; i += 4)
-    if (p[i] > 115 && p[i + 2] > 120 && p[i + 1] < 40 && Math.abs(p[i] - p[i + 2]) < 55)
-      p[i + 3] = 0
-  c.putImageData(im, 0, 0)
-  requestAnimationFrame(frame)
-})
+sheet.decode().then(() => requestAnimationFrame(frame))
 setInterval(() => {
   if (!document.hidden) save()
 }, 4000)
@@ -169,9 +153,9 @@ D.oncancel = (ev) => {
 }
 window.onkeydown = (e) => {
   if (result) return
-  if (e.key == 'Escape') {
-    if (D.open) dismissSheet()
-    else panel(2)
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    if (!e.repeat) goBack()
   }
   if (e.key == 'f')
     document.fullscreenElement

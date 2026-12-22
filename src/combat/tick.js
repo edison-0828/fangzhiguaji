@@ -1,13 +1,13 @@
-import { attackScale } from '../core/balance.js'
+import { heavyNext, incomingDamage } from './timing.js'
 import { accrueRest } from '../core/yield.js'
 import { autoCast } from '../skills/cast.js'
 import { beginStrike } from './motion.js'
-import { fireRatio } from '../skills/model.js'
+import { trigger, tickStatus } from './effects.js'
 import { fighterX } from './impacts.js'
 import { armor, speedRate } from '../character/panel.js'
 import { area } from '../world/model.js'
 import { toast, beep } from '../ui/feedback.js'
-import { max, atk, crit, stat } from '../character/stats.js'
+import { max, atk, crit } from '../character/stats.js'
 import { woods } from '../render/scenery.js'
 import { s } from '../core/save.js'
 import { campState, runtime, encounter } from '../core/session.js'
@@ -46,6 +46,7 @@ function step(d) {
   encounter.elapsed += d
   runtime.hit -= d
   if (runtime.e.b && encounter.elapsed >= 60) {
+    encounter.elapsed = 60
     finish(false)
     return
   }
@@ -56,54 +57,49 @@ function step(d) {
     if (m.b && area() === 2 && Math.floor(m.age / 6) > Math.floor((m.age - d) / 6)) {
       let heal = Math.min(m.m - m.h, Math.floor(m.m * 0.04))
       m.h += heal
+      encounter.report.enemyHealing += heal
       pop('+' + heal, 206, 178, '#83ff9d')
     }
     if (m.a <= 0) {
-      let big = m.b && m.age > 4,
-        n = runtime.shield
-          ? 0
-          : Math.round(
-              (big ? 850 : m.b ? 245 : m.k == 3 ? 100 : 54) *
-                (m.b && area() === 3 && m.h < m.m / 2 ? 1.35 : 1) *
-                attackScale(s.stage) *
-                (1 - armor() / 100),
-            )
-      s.hp = Math.max(0, s.hp - n)
-      encounter.taken += n
+      let big = heavyNext(m),
+        raw = incomingDamage(m, s.stage, area(), armor()),
+        n = runtime.shield ? 0 : Math.min(s.hp, raw)
+      m.lastHeavy = big
+      m.strikes++
+      const before = s.hp
+      s.hp -= n
+      if (m.b) {
+        encounter.report.taken += n
+        if (big) {
+          encounter.report.heavy++
+          encounter.report.heavyTaken += n
+          if (runtime.shield) encounter.report.heavyBlocked++
+        }
+        if (runtime.shield) encounter.report.blocked += raw
+      }
       if (n) encounter.hurt = runtime.t
       m.struck = runtime.t
       runtime.fx.push({ guard: !n, received: true, t: runtime.t, x: fighterX(), big })
       pop(n ? '-' + n : '格挡', Math.max(111, fighterX() - 5), 184, n ? '#ff9785' : '#7bdcff')
       m.a = m.b ? 3 : 2.25
+      if (s.hp > 0 && before > max() * 0.35 && s.hp <= max() * 0.35) trigger('low', { m })
+      trigger(n ? 'hurt' : 'block', { m, amount: raw })
+      if (result) return
       if (!s.hp) {
+        encounter.cause = big ? '首领重击致命' : '首领普攻致命'
         encounter.dead = 1
         return
       }
-      if (s.mode == 2) damage(150, '#aaffba', m)
     }
-    if (m.burn > 0 && (m.fire -= d) <= 0) {
-      m.burn--
-      m.fire = 0.8
-      damage(Math.round((atk() * fireRatio()) / 100), '#ff9349', m)
-    }
+    if (m.h) tickStatus(m, d)
   }
   if (runtime.wait || result) return
   if (runtime.hit <= 0) {
     let b = Math.random() * 100 < crit()
     runtime.hit = (runtime.e.b && area() === 4 ? 125 : 100) / speedRate()
-    let before = s.hp
-    s.hp = Math.min(
-      max(),
-      s.hp + Math.round((Math.min(runtime.e.h, atk() * (b ? 2 : 1)) * stat(4)) / 100),
-    )
-    if (s.hp > before) pop('+' + (s.hp - before), 45, 171, '#82ffa0')
     beep(215)
     beginStrike(runtime.e, b, false)
-    if (s.mode == 1 && !runtime.e.burn) {
-      runtime.e.burn = 3
-      runtime.e.fire = 0.8
-    }
-    damage(atk() * (b ? 2 : 1), b ? '#ffdc51' : null, runtime.e, 'sword')
+    damage(atk() * (b ? 2 : 1), b ? '#ffdc51' : null, runtime.e, '普攻', b)
   }
   autoCast()
 }

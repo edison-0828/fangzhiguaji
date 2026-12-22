@@ -1,3 +1,4 @@
+import { reduceFX } from '../combat/motion.js'
 import { tc, villageTime } from './model.js'
 import { visit } from './view.js'
 import { D } from '../ui/dom.js'
@@ -10,24 +11,60 @@ async function loadWalkers() {
   let image = new Image()
   image.src = assetvillagers
   await image.decode()
-  let a = document.createElement('canvas')
-  a.width = a.height = 1254
-  let c = a.getContext('2d')
-  c.drawImage(image, 0, 0, 1254, 1254)
-  let raw = c.getImageData(0, 0, 1254, 1254),
-    p = raw.data
-  for (let i = 0; i < p.length; i += 4)
-    if (p[i] > 110 && p[i + 2] > 110 && p[i + 1] < 60 && Math.abs(p[i] - p[i + 2]) < 80)
-      p[i + 3] = 0
-  c.putImageData(raw, 0, 0)
-  campState.folks = a
+  campState.folks = image
   campState.portraits = [2, 1, 3].map((i) => {
     let face = document.createElement('canvas')
     face.width = face.height = 100
-    face.getContext('2d').drawImage(a, 0, i * 313.5, 312, 312, 0, 0, 100, 100)
+    face.getContext('2d').drawImage(image, 0, i * 313.5, 312, 312, 0, 0, 100, 100)
     return face.toDataURL()
   })
   if (runtime.page === 4 && D.open && campState.building === 5) visit(5)
+}
+function siteLights(c, u, glow) {
+  // Slow orbit above the spire and intermittent glints over exposed ore.
+  function spark(x, y, r, tone) {
+    x = Math.round(x)
+    y = Math.round(y)
+    r = Math.round(r)
+    c.fillStyle = tone
+    c.fillRect(x - r, y, r * 2 + 1, 1)
+    c.fillRect(x, y - r, 1, r * 2 + 1)
+    c.fillStyle = '#fff8d8'
+    c.fillRect(x - 1, y - 1, 3, 3)
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = u * 1.55 + (Math.PI * 2 * i) / 3
+    const x = 83 + Math.sin(a) * 19,
+      y = 67 + Math.cos(a) * 7
+    glow(x, y, 10, '#9e65ffae')
+    spark(x, y, 3 + Math.sin(a), '#a9e2ff')
+  }
+  for (const [x, y] of [
+    [320, 131],
+    [279, 147],
+    [337, 157],
+    [305, 141],
+  ]) {
+    const pulse = Math.max(0, Math.cos(u * 2.4 + x)) ** 9
+    if (pulse > 0.1) {
+      glow(x, y, 20 * pulse, '#84faffba')
+      spark(x, y, 8 * pulse, '#6df9ff')
+    }
+  }
+  // Sparks from the forge cool and arc back down.
+  const t = (u % 3.1) / 0.74
+  if (t < 1) {
+    glow(68, 278, 27 * (1 - t), '#ffac45bf')
+    for (let i = 0; i < 9; i++) {
+      c.fillStyle = i % 3 ? '#ffab32' : '#fff6a2'
+      c.fillRect(
+        Math.round(68 + t * (i - 4) * 7),
+        Math.round(278 - t * (48 + (i % 4) * 11) + 57 * t * t),
+        2,
+        3,
+      )
+    }
+  }
 }
 function drawTown() {
   let c = tc,
@@ -45,6 +82,7 @@ function drawTown() {
     c.fillStyle = g
     c.fillRect(x - r, y - r, 2 * r, 2 * r)
   }
+  if (reduceFX.matches) return
   c.globalCompositeOperation = 'destination-out'
   for (let [x, y] of [
     [73, 285],
@@ -78,6 +116,7 @@ function drawTown() {
   glow(127, 149, 18 + Math.sin(u * 4) * 6, '#40caff85')
   glow(329, 173, 15 + Math.sin(u * 3) * 5, '#65dfff85')
   c.globalCompositeOperation = 'source-over'
+  siteLights(c, u, glow)
   for (let j = 0; j < 19; j++) {
     let v = (u * 1.6 + j * 0.16) % 1
     c.fillStyle = ['#ffe43a', '#ff8f1b', '#fff099'][j % 3]

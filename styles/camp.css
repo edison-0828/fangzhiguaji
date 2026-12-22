@@ -225,19 +225,6 @@
   white-space: nowrap;
   background: none;
 }
-#scene[data-region]:before,
-#scene[data-region]:after {
-  background-image: none;
-  background-size: 201% 201%;
-  background-position: var(--bx) var(--by);
-}
-#scene[data-region='3']:before,
-#scene[data-region='3']:after,
-#scene[data-region='4']:before,
-#scene[data-region='4']:after {
-  background-size: 201% 216%;
-  background-position: var(--bx) 99.9%;
-}
 #atlasButton {
   position: absolute;
   z-index: 3;
@@ -254,4 +241,128 @@
 }
 #stage {
   cursor: pointer;
+}
+
+/* Camp map markers and building sheets */
+#tSites .star {
+  display: block;
+  position: static;
+  transform: none;
+  font: inherit;
+  font-size: min(3cqw, 1.6cqh);
+  line-height: 1.2;
+  color: #bcdfff;
+  padding-top: 0.2cqh;
+}
+#tSites .star:empty {
+  display: none;
+}
+#tSites .place[data-upgrade='true'] .star {
+  color: #94f9cd;
+}
+#tSites .place[data-upgrade='true'][data-reward='true'] .star:after {
+  content: ' ↑';
+}
+#tSites .place[data-upgrade='true'] b:not([hidden]) {
+  background: #116054;
+  color: #defff1;
+  border-color: #abfdd4;
+}
+#tSites .place[data-reward='true'] b:not([hidden]) {
+  background: #b53721;
+  color: white;
+  border-color: #ffdb83;
+}
+#tSites .place b {
+  font-size: min(3.1cqw, 1.8cqh);
+  padding: 0.18cqh 1cqw;
+  border-radius: 3px;
+}
+#town:not([hidden]) ~ dialog .campSummary {
+  text-align: center;
+  margin: 1.5cqh 0;
+  padding: 1.35cqh 2cqw;
+  background: linear-gradient(125deg, #182f50, #0b182f 70%);
+  border: 1px solid #5a769d;
+  box-shadow: inset 0 0 0 2px #091328;
+  color: #dfebff;
+  line-height: 1.5;
+}
+.campSummary > strong {
+  display: block;
+  font-size: min(5cqw, 2.8cqh);
+  color: #ffda88;
+  margin: 0.35cqh 0;
+}
+#town:not([hidden]) ~ dialog .campSummary small {
+  display: block;
+  font-size: min(3.6cqw, 2cqh);
+  color: #c7d8f4;
+}
+.campGain {
+  color: #88f2c5;
+}
+.campMissing {
+  color: #ffaf91;
+}
+.campReset,
+.campButtons {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding: 1.3cqh 0;
+  font-size: min(3.5cqw, 2cqh);
+  color: #dce7fc;
+}
+.campReset span {
+  color: #ffda88;
+  font-variant-numeric: tabular-nums;
+}
+.campButtons button {
+  flex: 1;
+}
+#town:not([hidden]) ~ dialog .tprog {
+  height: 1cqh;
+  margin: 0.65cqh 0;
+}
+#town:not([hidden]) ~ dialog .trow {
+  min-height: 9.4cqh;
+}
+#town:not([hidden]) ~ dialog .trow > div:not(.item) {
+  color: #ffe7b3;
+  line-height: 1.45;
+  min-width: 0;
+}
+#town:not([hidden]) ~ dialog .trow button {
+  padding: 0.85cqh 2cqw;
+  min-width: 23cqw;
+}
+#town:not([hidden]) ~ dialog .trow button:disabled {
+  opacity: 1;
+  color: #abbad4;
+  border-color: #5e728f;
+}
+#town:not([hidden]) ~ dialog .trow small {
+  color: #c1d6ef;
+}
+#town:not([hidden]) ~ dialog .trow .tface {
+  border: 1px solid #b69464;
+  background: #121f36;
+}
+#town:not([hidden]) ~ dialog .trow .tprog {
+  height: 0.75cqh;
+}
+#town:not([hidden]) ~ dialog .trow .tprog div {
+  background: linear-gradient(#ffdf7d, #bf7831);
+}
+#town:not([hidden]) ~ dialog #minetick {
+  font-variant-numeric: tabular-nums;
+}
+
+#town:not([hidden]) ~ dialog[data-title='商店'] {
+  max-height: 78%;
+}
+#town:not([hidden]) ~ dialog[data-title='商店'] .trow {
+  padding-block: 0.9cqh;
 }

@@ -110,6 +110,7 @@ function scatter(m) {
     ['#e75b27', '#ffa638'],
     ['#aae6ff', '#558bcf'],
   ][area()]
+  if (reduceFX.matches) return
   if (m.beam) {
     C.save()
     C.globalAlpha = Math.sin(Math.PI * Math.sqrt(u))
@@ -122,7 +123,16 @@ function scatter(m) {
   }
   C.save()
   C.globalAlpha = 1 - u * u
-  for (let j = 0; j < 26; j++) {
+  if (u < 0.52) {
+    C.strokeStyle = palette[0]
+    C.lineWidth = 2
+    C.globalAlpha = 1 - u / 0.52
+    C.beginPath()
+    C.ellipse(m.x, 319, 52 * ease(u / 0.52), 9 * ease(u / 0.52), 0, 0, Math.PI * 2)
+    C.stroke()
+    C.globalAlpha = 1 - u * u
+  }
+  for (let j = 0; j < 20; j++) {
     let d = Math.ceil((1 - u) * ((j % 6) + 3)),
       x = m.x + Math.sin(j * 3.7) * (17 + u * 47),
       y = 294 - (j % 6) * (m.k === 3 ? 11 : 5) - u * (42 + (j % 7) * 15) + 94 * u * u

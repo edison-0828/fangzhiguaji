@@ -2,7 +2,7 @@
 <html lang="zh"
   ><meta charset="utf-8" /><meta
     name="viewport"
-    content="width=device-width,initial-scale=1,viewport-fit=cover"
+    content="width=device-width,initial-scale=1,viewport-fit=cover,viewport-fit=cover"
   /><title>永夜远征 · 星火大陆</title>
   <!-- styles -->
   <main
@@ -15,7 +15,7 @@
         ><div id="wallet"></div><button id="settings" aria-label="设置" onclick="panel(5)"></button
       ></header>
       <div id="scene"
-        ><img hidden id="king" /><div id="alert"></div><div hidden class="frame" id="tip"></div
+        ><img hidden id="king" /><div id="alert"></div><div id="conditions"></div><div hidden class="frame" id="tip"></div
         ><canvas width="800" height="800"></canvas
         ><button id="atlasButton" aria-label="世界地图" class="frame" onclick="mapOpen()"
           >地图</button
@@ -25,7 +25,7 @@
       ><button id="boss" class="gold" onclick="challenge()">⚔ 挑战首领</button><footer></footer>
       <div id="role" hidden
         ><div id="rt"
-          ><button onclick="panel(2)">‹ 返回</button><strong>角色详情</strong
+          ><button class="backLink" onclick="goBack()">‹ 返回</button><strong>角色详情</strong
           ><button onclick="panel(5)">设置</button></div
         ><div id="summary"></div
         ><div id="hall"
@@ -39,19 +39,19 @@
           ><button id="points" class="gold" onclick="talents()"></button></div></div
       ><div id="pack" hidden
         ><div class="flex"
-          ><button onclick="panel(2)">‹ 返回</button><h2 id="bagname"></h2
+          ><button class="backLink" onclick="goBack()">‹ 返回</button><h2 id="bagname"></h2
           ><button id="cap" onclick="expandPack()"></button></div
         ><div class="flex" id="cats"></div><div class="flex" id="tools"></div><div id="cells"></div
         ><div id="inspect" class="frame"></div><div id="commands" class="flex"></div></div
       ><div id="school" hidden
         ><div id="sHead"
-          ><button onclick="panel(2)">‹ 返回</button><strong id="sTitle"></strong
+          ><button class="backLink" onclick="goBack()">‹ 返回</button><strong id="sTitle"></strong
           ><div id="sGold"></div></div
         ><div id="plans"></div><div id="sLabel"></div><div id="loadout" class="frame"></div
         ><div id="sTabs"></div><div id="library"></div><div id="sDetail" class="frame"></div></div
       ><div id="town" hidden
         ><div id="tHeader"
-          ><button onclick="panel(2)">‹ 返回</button
+          ><button class="backLink" onclick="goBack()">‹ 返回</button
           ><strong>星火营地<small id="tClock"></small></strong><div id="tWallet"></div></div
         ><div id="tMap"
           ><canvas id="tFx" width="800" height="1200"></canvas><div id="tSites"></div></div
@@ -61,12 +61,12 @@
         ></div
       ><div id="world" hidden
         ><div id="worldHead"
-          ><button onclick="panel(2)">‹ 返回</button><strong>世界地图</strong
+          ><button class="backLink" onclick="goBack()">‹ 返回</button><strong>世界地图</strong
           ><span id="charted"></span></div
         ><div id="land"></div
         ><div id="zonePanel"
           ><div id="zoneTitle"></div><div id="roads"></div><div id="zoneInfo"></div
-          ><div id="departRow"></div></div></div
+          ><div id="zoneLoot"></div><div id="departRow"></div></div></div
       ><div id="shade"></div><dialog></dialog
       ><div id="toast" role="status" aria-live="polite"></div></article
   ></main>

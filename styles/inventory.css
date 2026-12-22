@@ -102,12 +102,7 @@ i.supply {
 .cell .supply {
   width: 92%;
 }
-.cell.selected {
-  outline: 2px solid #fff7bc;
-  outline-offset: 1px;
-  box-shadow: 0 0 9px #ffd254;
-  border-radius: 5px;
-}
+
 .cell b,
 .cell em,
 .cell u {
@@ -178,9 +173,7 @@ i.supply {
   padding: 0 3.6cqw;
   height: 80%;
 }
-#commands .gold {
-  min-width: 35%;
-}
+
 #pack ~ dialog {
   max-height: 71%;
 }
@@ -225,18 +218,6 @@ i.supply {
   bottom: 1%;
   right: 1%;
 }
-#pack .cell.selected {
-  box-shadow: 0 0 9px #ffd254;
-}
-#pack .cell.selected:before {
-  position: absolute;
-  inset: -3px;
-  content: '';
-  border: 2px solid #fff2a1;
-  z-index: 1;
-  border-radius: 7px;
-  pointer-events: none;
-}
 #inspect {
   background: linear-gradient(117deg, #1e3253, #0b152b 70%);
 }
@@ -250,4 +231,116 @@ i.supply {
 }
 #pack #cells .cell {
   min-height: 0;
+}
+
+/* Inventory action hierarchy */
+#pack .cell .lock {
+  color: #ffdd84;
+  background: #071024e8;
+  width: 31%;
+  padding: 0.4cqw;
+  border-radius: 2px;
+}
+#pack .cell .lock svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.actionIcon {
+  width: 3.9cqw;
+  height: 3.9cqw;
+  margin-right: 1.2cqw;
+  vertical-align: -0.45cqw;
+  pointer-events: none;
+}
+#inspect .itemActions button.gold {
+  flex: 1.38;
+  font-size: 4.1cqw;
+}
+#commands button {
+  font-size: 3.5cqw;
+}
+#commands .danger {
+  width: 35%;
+}
+#commands .subtle {
+  color: #c1d1e8;
+  background: #111f37;
+  border-color: #4c6381;
+  box-shadow: inset 0 1px #253a55;
+}
+button.frame.danger:enabled {
+  color: #ffdecb;
+  border-color: #e48565;
+  background: linear-gradient(#943f36 0%, #83352f 48%, #682526 49%, #501c22);
+  text-shadow: 1px 1px #390d15;
+  box-shadow:
+    inset 0 0 0 1px #49202a,
+    inset 0 2px #bd6247,
+    0 2px #240e19;
+}
+#inspect .lockToggle[aria-pressed='true'],
+#cells .worn {
+  background: linear-gradient(#196251, #0b3e37);
+  color: #b4ffda;
+  border: 1px solid #5cd99f;
+  text-shadow: 0 1px #062522;
+}
+#cells .worn {
+  font-size: 2.6cqw;
+  border-radius: 1px;
+  padding: 0.18cqw 0.45cqw;
+}
+#pack .cell.selected {
+  outline: none;
+  box-shadow: none;
+  z-index: 1;
+}
+#pack #cells .cell.selected:before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  inset: -0.9cqw;
+  border: none;
+  outline: none;
+  border-radius: 0;
+  --edge: linear-gradient(#fff197, #fff197);
+  background:
+    var(--edge) left top,
+    var(--edge) left bottom,
+    var(--edge) right top,
+    var(--edge) right bottom,
+    var(--edge) left top,
+    var(--edge) left bottom,
+    var(--edge) right top,
+    var(--edge) right bottom;
+  background-size:
+    0.8cqw 25%,
+    0.8cqw 25%,
+    0.8cqw 25%,
+    0.8cqw 25%,
+    25% 0.8cqw,
+    25% 0.8cqw,
+    25% 0.8cqw,
+    25% 0.8cqw;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 2px #ff9a16);
+}
+article:not(.quiet) #pack .applied:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: gearFlash 0.42s ease-out forwards;
+}
+@keyframes gearFlash {
+  from {
+    box-shadow: inset 0 0 18px #fff689;
+    background: #ffda6a77;
+  }
+  to {
+    opacity: 0;
+  }
 }

@@ -234,6 +234,21 @@ const wardrobe = (() => {
     poly(stone ? '#08b9ff' : rare ? '#ff4480' : '#45dfff', 0, -9, 3, -3, 0, 1, -3, -3)
     c.restore()
   }
+  // Only cache the cropped silhouettes; cape motion remains independent.
+  const outlines = new Map()
+  function outline(art, mode, i, sx, sy, w, h) {
+    const key = mode * 10 + i
+    if (!outlines.has(key)) {
+      const a = surface(w, h),
+        q = a.getContext('2d')
+      q.drawImage(art, sx, sy, w, h, 0, 0, w, h)
+      q.globalCompositeOperation = 'source-in'
+      q.fillStyle = ['#fff1ae', '#ffab5c', '#a3eaff'][mode]
+      q.fillRect(0, 0, w, h)
+      outlines.set(key, a)
+    }
+    return outlines.get(key)
+  }
   function pose(c, mode, i, X, Y, zoom, theta, id, step, run) {
     const [sx, sy, w, h, hip, belt, gx, gy] = poseRows[mode][i]
     let sc = [0.36, 0.36, 0.345][mode] * zoom,
@@ -260,6 +275,13 @@ const wardrobe = (() => {
     }
     if (reduceFX.matches || i === 5) cap = 0
     let srcEnd = run ? Math.min(h, belt - sy + 52) : h
+    if (c === C && !reduceFX.matches) {
+      const rim = outline(art, mode, i, sx, sy, w, h)
+      c.save()
+      c.globalAlpha *= 0.6
+      c.drawImage(rim, 0, 0, w, srcEnd, left - 1.1, top - 1.25, w * sc, srcEnd * sc)
+      c.restore()
+    }
     for (let n = 0; n < cap; n += 4) {
       let dy = Math.round(zoom * (run ? 3 : 1.6) * (1 - n / cap) * Math.sin(step + n * 0.053))
       c.drawImage(
@@ -343,9 +365,13 @@ const wardrobe = (() => {
             '">' +
             n +
             '</strong><br><small>' +
-            ['暴击率 +20%', '普攻点燃，灼烧倍率 125%', '生命 +750，减伤 35%，反伤 150'][i] +
+            ['暴击 +20% · 攻速 +8%', '普攻点燃 · 灼烧回血 4%', '生命 +750 · 减伤 35% · 反伤 150'][
+              i
+            ] +
             '</small></div><button class=frame ' +
-            (s.mode == i ? 'disabled>当前' : 'onclick="equip(-1,' + i + ')">切换') +
+            (s.mode == i
+              ? 'disabled data-active=true>✓ 当前'
+              : 'onclick="equip(-1,' + i + ')">切换') +
             '</button></div>',
         )
         .join(''),

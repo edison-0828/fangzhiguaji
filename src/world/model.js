@@ -26,6 +26,18 @@ const region = (n = s.stage) => Math.min(4, Math.floor((n - 1) / 3)),
 s.explore ??= { furthest: s.stage, marks: {}, complete: s.stage > 15 }
 const road = s.explore
 road.vault ??= []
+road.marks ??= {}
+road.furthest = Math.max(s.stage, road.furthest || 1, road.complete ? 16 : 1)
+const firstGems = 5
+const cleared = (n = s.stage) => n < road.furthest
+const progress = (n) => (n === s.stage ? s.count : road.marks[n] || 0)
+const bossReady = (n = s.stage) => cleared(n) || progress(n) >= 5
+function moveStage(n) {
+  if (n === s.stage) return
+  road.marks[s.stage] = s.count
+  s.count = progress(n)
+  s.stage = n
+}
 let headshots = []
 const relics = [
   ['森王之戒', 2, 19, 7],
@@ -41,6 +53,11 @@ relics.forEach(([name, k, v, tile], j) => {
   tiles[key] = tile
 })
 export {
+  firstGems,
+  cleared,
+  progress,
+  bossReady,
+  moveStage,
   world,
   area,
   road,
