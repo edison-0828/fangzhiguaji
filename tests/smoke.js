@@ -1,0 +1,73 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+const browser = await chromium.launch()
+try {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  })
+  let errors = []
+  page.on('pageerror', (err) => {
+    errors.push(err)
+    console.error(err.stack)
+  })
+  page.setDefaultTimeout(6000)
+  const start = new URL('../dist/index.html', import.meta.url).href
+  const state = () => page.evaluate(() => JSON.parse(window.render_game_to_text()))
+  const tap = (selector) => page.tap(selector)
+  const tab = (n) => tap('footer button:nth-child(' + n + ')')
+  const advance = (ms) => page.evaluate((ms) => window.advanceTime(ms), ms)
+  await page.goto(start, { timeout: 90000 })
+  await page.waitForTimeout(800)
+  assert.equal(errors.length, 0)
+  assert.equal((await state()).page, '冒险')
+  await advance(5000)
+  assert.ok((await state()).total > 0)
+  await tap('#settings')
+  await tap('dialog .row button')
+  assert.equal((await state()).sound, false)
+  await tap('.dismiss')
+  await tap('#portrait')
+  await tap('#equippedName')
+  await tap('.looks:nth-child(4) button:last-child')
+  await tap('.looks:nth-child(5) button:last-child')
+  assert.equal((await state()).forge, 0)
+  await tap('.dismiss')
+  await tap('[aria-label=武器]')
+  await tap('dialog .row button:not(:disabled)')
+  assert.equal((await state()).gear[0], 4)
+  await tap('#actions button')
+  await tap('dialog .job:nth-child(4) button')
+  await tab(2)
+  assert.equal((await state()).page, '背包')
+  await page.evaluate(() => pickupPanel())
+  await tap('dialog .frame')
+  assert.equal((await state()).pickup, -1)
+  await tab(4)
+  assert.equal((await state()).page, '技能')
+  await tab(5)
+  assert.equal((await state()).page, '营地')
+  await page.evaluate(() => visit(2))
+  await page.locator('dialog .trow button').first().tap()
+  assert.equal((await state()).forge, 1)
+  await tap('.dismiss')
+  await tab(3)
+  await page.evaluate(() => mapOpen())
+  assert.equal((await state()).page, '世界地图')
+  await page.evaluate(() => {
+    panel(2)
+    save()
+  })
+  await page.reload({ timeout: 90000 })
+  const saved = await state()
+  assert.deepEqual([saved.gear[0], saved.mode, saved.forge], [4, 1, 1])
+  await page.setViewportSize({ width: 320, height: 568 })
+  await advance(25000)
+  await tap('#boss')
+  await advance(10000)
+  assert.equal(errors.length, 0)
+  console.log('通过 · 战斗 / 试穿 / 换装 / 职业 / 背包 / 技能 / 营地强化 / 地图 / 读档 / 小屏首领')
+} finally {
+  await browser.close()
+}

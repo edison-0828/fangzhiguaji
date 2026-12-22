@@ -1,0 +1,30 @@
+@media (max-height: 670px) {
+  #sDetail {
+    padding: 0.4cqh 2.4cqw;
+  }
+  #zonePanel {
+    padding: 0.4cqh 3cqw;
+  }
+  #inspect {
+    padding: 0.5cqh 2.5cqw;
+  }
+  #cells {
+    row-gap: 1.4cqw;
+  }
+  #library em {
+    bottom: 2.45cqh;
+  }
+  #sDetail small {
+    font-size: 3.22cqw;
+  }
+  #tools button,
+  #tools small {
+    font-size: 3.45cqw;
+  }
+  #zoneInfo {
+    font-size: 3.3cqw;
+  }
+  #pack .cell u {
+    font-size: 3cqw;
+  }
+}

@@ -1,0 +1,159 @@
+/* Character, bag and skill details */
+#summary {
+  padding: 0.55cqh 4cqw;
+  background: linear-gradient(90deg, #1b3052, #101c34);
+}
+#summary strong {
+  font-size: 4.8cqw;
+}
+#summary .bar {
+  font-size: min(3.1cqw, 1.7cqh);
+  height: 2.1cqh;
+  border-color: #436795;
+}
+#props {
+  padding: 0 1.5cqw 0.5cqh;
+}
+#props button:nth-child(n + 3) {
+  font-size: min(3.72cqw, 2.15cqh);
+  padding-inline: 2.4cqw;
+}
+#props button:nth-child(n + 3) strong {
+  font-size: 3.95cqw;
+}
+#props button:nth-child(n + 3) strong:after {
+  content: ' ›';
+  color: #8a9ab3;
+}
+#props button:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+.side .item {
+  width: min(16cqw, 8.85cqh);
+  border-radius: 4px;
+}
+.side .item i {
+  width: 82%;
+  height: 82%;
+  margin-bottom: 13%;
+}
+.item span {
+  font-size: min(3.12cqw, 1.8cqh);
+  padding: 0.08cqh 0;
+}
+#props button.active,
+#cats button.chosen,
+#sTabs button.current {
+  background: linear-gradient(transparent, #b8752b3d);
+  border: 0;
+  border-bottom: 2px solid #ffd072;
+  color: var(--gold);
+}
+#props button,
+#cats button,
+#sTabs button {
+  font-size: min(3.9cqw, 2.12cqh);
+}
+#cats,
+#sTabs {
+  border-bottom-color: #6b5b46;
+}
+#tools button {
+  font-size: 3.4cqw;
+}
+#tools small {
+  font-size: 3.65cqw;
+  color: #f2daac;
+}
+#cap {
+  color: #f4dfa8;
+  padding: 0.3cqh 0;
+}
+#cells {
+  background: #040e23a6;
+  border: 1px solid #354769;
+  border-radius: 6px;
+  padding: 2.3cqw;
+  row-gap: 2cqw;
+  scroll-padding: 3cqw;
+}
+#cells .cell,
+#cells .vacant {
+  border-radius: 4px;
+}
+#cells .cell .item {
+  border-radius: 4px;
+}
+#cells .cell.selected:before {
+  outline: 1px solid #a85e15;
+  outline-offset: 0;
+}
+.cell b,
+.cell em {
+  font-size: 2.95cqw;
+  line-height: 1.25;
+}
+.cell .lock {
+  width: 31%;
+}
+#inspect .line {
+  font-size: min(3.6cqw, 2.1cqh);
+  padding: 0.65cqh 0;
+}
+#inspect .flex button {
+  flex: 1;
+  padding: 0.65cqh 0.65cqw;
+  font-size: 3.6cqw;
+}
+#inspect .flex button.gold {
+  flex: 1.14;
+}
+#inspect .flex {
+  gap: 2cqw;
+}
+#inspect .title {
+  font-size: 4.15cqw;
+}
+#commands button {
+  width: 31%;
+  padding: 0 1cqw;
+}
+#loadout {
+  background: radial-gradient(ellipse at 50% 0, #304d78, #101f3a 80%);
+}
+#plans button {
+  font-size: 3.85cqw;
+}
+#library em {
+  bottom: 2.5cqh;
+  font-size: min(3cqw, 1.72cqh);
+}
+#library .rune {
+  width: min(15.25cqw, 8.4cqh);
+}
+#school .focus .rune {
+  outline: 1.5px solid #ffb647;
+  box-shadow: 0 0 9px #ffbe4591;
+}
+#sDetail .spellText {
+  color: #f2f0e5;
+  font-size: min(3.69cqw, 2cqh);
+}
+#sDetail small {
+  color: #c2d5ee;
+  font-size: min(3.5cqw, 1.9cqh);
+}
+#sDetail .pflex > button {
+  padding: 0.8cqh 0;
+  min-height: 5.2cqh;
+}
+#sDetail .paths button {
+  font-size: 3.7cqw;
+}
+#sDetail .paths small {
+  font-size: min(3.16cqw, 1.8cqh);
+}
+#school:not([hidden]) ~ dialog .row button {
+  padding: 1cqh 2cqw;
+  min-width: 10.5cqw;
+}

@@ -1,0 +1,257 @@
+:root {
+  --crown: url(../assets/crown.svg);
+  --flag: url(../assets/flag.svg);
+}
+.node.active:before {
+  content: none;
+}
+.node.active span {
+  position: relative;
+  padding-left: 4.6cqw;
+}
+.node.active span:before {
+  position: absolute;
+  content: '';
+  left: -5.2cqw;
+  bottom: 0.4cqh;
+  animation: marker 1.3s ease-in-out alternate infinite;
+  background: var(--flag) center/contain no-repeat;
+  width: 8cqw;
+  height: 10cqw;
+  filter: drop-shadow(1px 2px 0 #1f1420);
+}
+#land,
+#tMap {
+  box-shadow: inset 0 0 6cqw #0b142c88;
+}
+.place span:before,
+.place span:after {
+  width: 1.25cqw;
+  height: 1.25cqw;
+  box-shadow:
+    0 0 0 1px #ffdd85,
+    0 0 0 2px #271824;
+  top: calc(50% - 0.625cqw);
+}
+.place span:before {
+  left: -0.75cqw;
+}
+.place span:after {
+  right: -0.75cqw;
+}
+#tHeader:has(#tWallet div:first-child:nth-last-child(2)) #tWallet {
+  font-size: 3.25cqw;
+  gap: 1.1cqw;
+}
+#tHeader:has(#tClock) strong:after {
+  display: none;
+}
+#tHeader:has(#tClock) strong:before {
+  display: none;
+}
+#hall:before,
+#hall:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+#hall:before {
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    #afc7ff14 32% 34%,
+    transparent 34% 36%,
+    #a8ceff22 36% 44%,
+    #baddff0e 44% 52%,
+    transparent 52%
+  );
+  mask-image: linear-gradient(transparent 4%, black 35%, transparent 92%);
+}
+#hall:after {
+  background: radial-gradient(ellipse at 50% 65%, transparent 46%, #03071966 100%);
+}
+#loot {
+  position: relative;
+}
+#loot:before,
+#hall .side:first-of-type:after {
+  content: '';
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+  background: #fff9b9;
+  box-shadow:
+    -2px 0 #ffe280,
+    2px 0 #ffe280,
+    0 2px #ffe280,
+    0 -2px #ffe280,
+    0 -4px #eaa949,
+    0 4px #eaa949,
+    3cqw 1cqh #ffdb82,
+    -4cqw 2cqh #fff5ad;
+  left: 21%;
+  top: 29%;
+  animation: glints 2.8s ease-in-out infinite;
+}
+#hall .side:first-of-type:after {
+  left: 62cqw;
+  top: 46%;
+  animation-delay: -1.2s;
+}
+@keyframes glints {
+  0%,
+  80%,
+  100% {
+    opacity: 0;
+    translate: 0 5px;
+  }
+  35% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+dialog:modal .crest {
+  background: radial-gradient(ellipse, #ea9e5955, transparent 70%);
+  filter: drop-shadow(0 3px 1px #020918);
+}
+dialog:not(:modal) > h3 {
+  text-align: center;
+}
+#boss.fighting:after,
+#boss.fighting:before {
+  filter: saturate(0.4);
+}
+#stats #life {
+  background-size: 40cqw 100%;
+}
+.bounty {
+  pointer-events: none;
+  position: absolute;
+  z-index: 5;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  background: linear-gradient(115deg, #ffface 24%, #ffdd4f 24% 54%, #f1a127 54%);
+  box-shadow:
+    inset 0 0 0 2px #ffeb72,
+    0 0 0 1px #9f5515,
+    0 0 6px #ffca36;
+  clip-path: polygon(
+    23% 0,
+    77% 0,
+    77% 10%,
+    90% 10%,
+    90% 25%,
+    100% 25%,
+    100% 75%,
+    90% 75%,
+    90% 90%,
+    77% 90%,
+    77% 100%,
+    23% 100%,
+    23% 90%,
+    10% 90%,
+    10% 75%,
+    0 75%,
+    0 25%,
+    10% 25%,
+    10% 10%,
+    23% 10%
+  );
+}
+.bounty:after {
+  content: '';
+  position: absolute;
+  inset: 20% 36%;
+  background: #fff8a1;
+  box-shadow: 1px 1px #b36419;
+}
+article:not([data-page='2']) .bounty,
+article:has(dialog[open]) .bounty {
+  display: none;
+}
+
+.kingFight #stage.battle {
+  background: linear-gradient(#382654, #140f2d);
+  border-color: #f4be74;
+  box-shadow:
+    0 0 0 2px #110c21,
+    inset 0 0 0 2px #321233,
+    0 1px 9px #a03eef66;
+}
+.kingFight #enemybar {
+  background: #310f2f;
+  height: 1.65cqh;
+  box-shadow: 0 0 0 1px #0e0918;
+}
+.kingFight #enemybar div {
+  background: linear-gradient(#ffdaaf, #ff739a 22%, #d33670 55%, #a21355 57%, #721148);
+  transition: width 0.09s linear;
+}
+.kingFight #alert:not(:empty) {
+  top: 18%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #380f3cdb 20%,
+    #61143dec 50%,
+    #380f3cdb 80%,
+    transparent
+  );
+  color: #ffe39e;
+  text-shadow: 0 2px #160d26;
+  font-size: min(3.65cqw, 2.1cqh);
+  letter-spacing: 0.12cqw;
+}
+article:has(dialog.fallen[open]) #shade {
+  display: none;
+}
+dialog.fallen[open] {
+  opacity: 0;
+  animation: none;
+  pointer-events: none;
+}
+dialog.fallen[open]::backdrop {
+  background: transparent;
+}
+
+#scene[data-region='1'] {
+  --accent: #66efff;
+  --tint: #103a54;
+}
+#scene[data-region='2'] {
+  --accent: #c9a6ff;
+  --tint: #39185b;
+}
+#scene[data-region='3'] {
+  --accent: #ffb645;
+  --tint: #691d12;
+}
+#scene[data-region='4'] {
+  --accent: #a8e7ff;
+  --tint: #113375;
+}
+#scene.kingFight[data-region] #stage {
+  background: linear-gradient(var(--tint), #110e2a);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px #110c21,
+    inset 0 0 0 2px #231537,
+    0 0 10px var(--tint);
+}
+#scene.kingFight[data-region] #alert:not(:empty) {
+  background: linear-gradient(90deg, transparent, var(--tint) 20% 80%, transparent);
+  color: var(--accent);
+}
+#scene.kingFight[data-region] #enemybar div {
+  background: linear-gradient(
+    white,
+    var(--accent) 24% 50%,
+    color-mix(in srgb, var(--accent) 55%, var(--tint)) 51%,
+    var(--tint)
+  );
+}

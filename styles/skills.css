@@ -1,0 +1,199 @@
+#school {
+  position: absolute;
+  inset: 0 0 10%;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: 9% 8% 8% 15% 7% 29% 24%;
+  padding: 0 3cqw 1cqh;
+  background: radial-gradient(ellipse at 50% 24%, #263966, #08132c 56%);
+  font-size: 3.8cqw;
+}
+#school[hidden] {
+  display: none;
+}
+.rune {
+  display: block;
+  background-image: url(../assets/spells.png);
+  background-repeat: no-repeat;
+  aspect-ratio: 1;
+  border: 2px solid #e0ae61;
+  box-shadow:
+    0 0 0 2px #071024,
+    inset 0 0 6px #070518;
+  border-radius: 5px;
+  image-rendering: pixelated;
+}
+section .rune {
+  width: min(15cqw, 8cqh);
+}
+#sHead,
+#plans,
+#sLabel,
+#sTabs,
+#loadout,
+.paths {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#sHead {
+  border-bottom: 1px solid #906437;
+  color: #ffdf93;
+}
+#sHead strong {
+  font-size: 5cqw;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+#sHead .rune,
+#school ~ dialog .rune {
+  width: min(11cqw, 5.8cqh);
+}
+#sGold,
+#sHead button {
+  font-size: 3.6cqw;
+}
+#school button {
+  min-height: 4.6cqh;
+}
+#plans {
+  margin: 1cqh 0;
+  position: relative;
+  gap: 2cqw;
+}
+#plans button {
+  flex: 1;
+  height: 100%;
+  background: #0b1731;
+  border: 1px solid #586486;
+  color: #b5c5e1;
+  border-radius: 5px;
+}
+#plans button.current,
+.paths button.current {
+  color: #ffe0a1;
+  background: linear-gradient(#755327, #382638);
+  border: 2px solid #f5c975;
+  box-shadow: inset 0 0 6px #f9ab473d;
+}
+#sLabel button {
+  font-size: 3.4cqw;
+  padding: 0 3cqw;
+}
+#loadout {
+  justify-content: space-evenly;
+  padding-top: 0.6cqh;
+  background: linear-gradient(135deg, #233963, #0c1732);
+}
+#loadout button,
+#library button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5cqh;
+  font-size: min(3.5cqw, 1.83cqh);
+}
+#loadout .rune {
+  width: min(15.4cqw, 8.3cqh);
+}
+#library .rune {
+  width: min(15cqw, 8.2cqh);
+  border-color: #6d86ac;
+}
+#school .focus .rune {
+  border-color: #fff1b5;
+  outline: 2px solid #f8b53b;
+  box-shadow: 0 0 13px #ffb6379c;
+}
+#school .focus {
+  color: #ffdf84;
+}
+#school b,
+#school em {
+  position: absolute;
+  background: #081226ee;
+  border-radius: 3px;
+  font-size: 2.8cqw;
+  padding: 0.2cqw 1cqw;
+  top: 0;
+  left: 0;
+  color: #ffda78;
+  font-style: normal;
+}
+#library b {
+  color: #87ffb8;
+  right: 0;
+  left: auto;
+}
+#library em {
+  top: auto;
+  bottom: 2.8cqh;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: white;
+  font-size: min(2.9cqw, 1.6cqh);
+}
+#sTabs {
+  border-bottom: 1px solid #926c40;
+  align-items: end;
+}
+#sTabs button {
+  color: #a9b8d5;
+  flex: 1;
+  height: 88%;
+}
+#sTabs button.current {
+  color: #ffdc8d;
+  background: linear-gradient(transparent, #83583180);
+  border-bottom: 2px solid #ffc76c;
+}
+#library {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  place-items: center;
+  padding: 0.6cqh 0;
+}
+#sDetail {
+  padding: 1cqh 3cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+#sDetail strong {
+  font-size: 4.4cqw;
+}
+#sDetail .spellText {
+  font-size: min(3.6cqw, 2cqh);
+  line-height: 1.4;
+}
+#sDetail button {
+  width: 48%;
+  padding: 0.9cqh 0;
+  font-size: 3.7cqw;
+}
+#sDetail > button {
+  width: 100%;
+}
+#sDetail small {
+  font-size: min(3.3cqw, 1.8cqh);
+}
+#school:not([hidden]) ~ #toast {
+  bottom: 80%;
+}
+#school:not([hidden]) ~ dialog {
+  max-height: 75%;
+  font-size: 3.7cqw;
+}
+#school:not([hidden]) ~ dialog button:disabled {
+  opacity: 0.5;
+}
+
+article:has(dialog[open]) #school {
+  pointer-events: none;
+}
+#school #library:has(button:nth-child(6):last-child) {
+  grid-template-columns: repeat(3, 1fr);
+}

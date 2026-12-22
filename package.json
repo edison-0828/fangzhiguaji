@@ -1,0 +1,17 @@
+{
+  "name": "eternal-night-h5",
+  "version": "0.14.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "npm run build && node tests/smoke.js",
+    "format": "prettier --write src styles scripts tests",
+    "dev": "node --watch-path=src --watch-path=assets --watch-path=styles scripts/build.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "prettier": "3.6.2",
+    "playwright": "1.60.0"
+  }
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh"
+  ><meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>永夜远征 · 星火大陆</title>
+  <!-- styles -->
+  <main
+    ><article>
+      <header
+        ><button id="portrait" aria-label="查看角色" onclick="panel(0)"></button
+        ><div id="stats"
+          ><div id="lv"></div><div class="bar"><b id="life"></b><span id="hp"></span></div
+          ><div class="bar" id="xp"><b id="expBar"></b></div></div
+        ><div id="wallet"></div><button id="settings" aria-label="设置" onclick="panel(5)"></button
+      ></header>
+      <div id="scene"
+        ><img hidden id="king" /><div id="alert"></div><div hidden class="frame" id="tip"></div
+        ><canvas width="800" height="800"></canvas
+        ><button id="atlasButton" aria-label="世界地图" class="frame" onclick="mapOpen()"
+          >地图</button
+        ><button class="frame" id="stage" onclick="mapOpen()"></button
+      ></div>
+      <section></section><button id="loot" onclick="treasure()"></button
+      ><button id="boss" class="gold" onclick="challenge()">⚔ 挑战首领</button><footer></footer>
+      <div id="role" hidden
+        ><div id="rt"
+          ><button onclick="panel(2)">‹ 返回</button><strong>角色详情</strong
+          ><button onclick="panel(5)">设置</button></div
+        ><div id="summary"></div
+        ><div id="hall"
+          ><canvas id="hero" width="800" height="640"></canvas
+          ><button id="equippedName" onclick="wardrobe.gallery()"></button><div class="side"></div
+          ><div class="side"></div></div
+        ><div id="props" class="frame"></div
+        ><div id="actions"
+          ><button class="frame" onclick="classes()">职业切换</button
+          ><button id="points" class="gold" onclick="talents()"></button></div></div
+      ><div id="pack" hidden
+        ><div class="flex"
+          ><button onclick="panel(2)">‹ 返回</button><h2 id="bagname"></h2
+          ><button id="cap" onclick="expandPack()"></button></div
+        ><div class="flex" id="cats"></div><div class="flex" id="tools"></div><div id="cells"></div
+        ><div id="inspect" class="frame"></div><div id="commands" class="flex"></div></div
+      ><div id="school" hidden
+        ><div id="sHead"
+          ><button onclick="panel(2)">‹ 返回</button><strong id="sTitle"></strong
+          ><div id="sGold"></div></div
+        ><div id="plans"></div><div id="sLabel"></div><div id="loadout" class="frame"></div
+        ><div id="sTabs"></div><div id="library"></div><div id="sDetail" class="frame"></div></div
+      ><div id="town" hidden
+        ><div id="tHeader"
+          ><button onclick="panel(2)">‹ 返回</button
+          ><strong>星火营地<small id="tClock"></small></strong><div id="tWallet"></div></div
+        ><div id="tMap"
+          ><canvas id="tFx" width="800" height="1200"></canvas><div id="tSites"></div></div
+        ><div id="tStrip"
+          ><div id="tStock"></div><div id="tReady"></div
+          ><button class="gold" id="tCollect" onclick="collectMine()">收取矿石</button></div
+        ></div
+      ><div id="world" hidden
+        ><div id="worldHead"
+          ><button onclick="panel(2)">‹ 返回</button><strong>世界地图</strong
+          ><span id="charted"></span></div
+        ><div id="land"></div
+        ><div id="zonePanel"
+          ><div id="zoneTitle"></div><div id="roads"></div><div id="zoneInfo"></div
+          ><div id="departRow"></div></div></div
+      ><div id="shade"></div><dialog></dialog
+      ><div id="toast" role="status" aria-live="polite"></div></article
+  ></main>
+  <!-- game -->
+</html>

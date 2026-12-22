@@ -1,0 +1,164 @@
+#world {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 10%;
+  display: grid;
+  grid-template-rows: 8.5% 61% 30.5%;
+  background: #08152e;
+  font-size: 3.75cqw;
+}
+#world[hidden] {
+  display: none;
+}
+#worldHead,
+#zoneTitle,
+#zoneInfo,
+#roads,
+#departRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#worldHead {
+  padding: 0 3cqw;
+  border-bottom: 2px solid #e5ae52;
+  background: linear-gradient(#223755, #0b1832);
+}
+#worldHead strong {
+  font-size: 5cqw;
+  letter-spacing: 0.45cqw;
+}
+#worldHead button {
+  height: 100%;
+  min-width: 17cqw;
+}
+#land {
+  position: relative;
+  background: url(../assets/map.png) center/100% 100%;
+  box-shadow: inset 0 0 20px #18233399;
+}
+.node {
+  position: absolute;
+  height: 17%;
+  width: 34%;
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.node span {
+  padding: 0.55cqh 2.2cqw;
+  white-space: nowrap;
+  font-size: min(3.6cqw, 1.95cqh);
+  border: 1px solid #f2ce88;
+  border-radius: 4px;
+  background: #0b1732f5;
+  box-shadow:
+    0 0 0 2px #1d1825,
+    0 3px 7px #070f24;
+  color: #fff5c9;
+}
+.node.locked span {
+  color: #e0dfee;
+  background: #232637ed;
+  border-color: #999eb1;
+}
+.node.focus span {
+  background: linear-gradient(#fff7b2, #ffba48);
+  border-color: #fff7cd;
+  color: #46251a;
+  box-shadow:
+    0 0 0 2px #783a15,
+    0 0 13px #ffdd57;
+}
+.node.active:before {
+  content: '▼';
+  color: #ffe263;
+  position: absolute;
+  top: 0;
+  font-size: 5.6cqw;
+  text-shadow:
+    0 2px #563217,
+    0 0 5px #34182b;
+  animation: marker 0.85s ease-in-out alternate infinite;
+}
+@keyframes marker {
+  to {
+    translate: 0 0.8cqh;
+  }
+}
+.node .pinlock {
+  width: 4cqw;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 1cqw;
+}
+#zonePanel {
+  border-top: 2px solid #e8b15a;
+  padding: 1.1cqh 4cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.35cqh;
+  background: linear-gradient(150deg, #20365a, #09132c 70%);
+}
+#zoneTitle strong {
+  font-size: 4.5cqw;
+}
+#roads {
+  gap: 2cqw;
+}
+#roads button {
+  flex: 1;
+  min-height: 4.8cqh;
+  font-size: 3.6cqw;
+}
+#roads button.blocked {
+  color: #a8aec0;
+  border-color: #586079;
+}
+#zoneInfo {
+  font-size: min(3.45cqw, 1.94cqh);
+  color: #e0eafc;
+  gap: 2cqw;
+  line-height: 1.5;
+}
+#zoneInfo img {
+  width: min(15cqw, 7cqh);
+  aspect-ratio: 1;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+#zoneInfo > div {
+  flex: 1;
+}
+#zoneInfo .item {
+  width: min(11.5cqw, 6cqh);
+  flex: none;
+}
+#departRow button {
+  width: 42%;
+  height: 5.6cqh;
+  font-size: 4cqw;
+}
+#departRow small {
+  font-size: 3.2cqw;
+}
+#world:not([hidden]) ~ #toast {
+  bottom: 32%;
+}
+#world:not([hidden]) ~ dialog {
+  z-index: 9;
+}
+
+#charted .gold {
+  font-size: 3.5cqw;
+  min-height: 4.9cqh;
+  padding: 0 2cqw;
+}
+#roads button.blocked.gold {
+  color: #452920;
+}
+#stage.battle {
+  cursor: default;
+}

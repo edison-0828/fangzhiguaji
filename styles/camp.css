@@ -1,0 +1,257 @@
+#town {
+  position: absolute;
+  inset: 0 0 10%;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: 10% 81% 9%;
+  background: #0b162f;
+  font-size: 3.7cqw;
+}
+#town[hidden] {
+  display: none;
+}
+#tHeader,
+#tStrip,
+#tWallet,
+.trow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.8cqw;
+}
+#tHeader,
+#tStrip {
+  padding: 0 3cqw;
+  background: linear-gradient(135deg, #1d3457, #091329);
+  border-bottom: 2px solid #daae65;
+}
+#tHeader strong {
+  font-size: 4.6cqw;
+  color: #ffe2a6;
+  letter-spacing: 0.25cqw;
+}
+#tHeader button,
+#tStrip button {
+  min-height: 5.5cqh;
+}
+#tHeader small {
+  display: block;
+  text-align: center;
+  font-size: 3cqw;
+  letter-spacing: 0.25cqw;
+}
+#tWallet {
+  font-size: 3.5cqw;
+}
+#tMap {
+  position: relative;
+  overflow: hidden;
+  background: url(../assets/town.png) center/100% 100%;
+}
+#tFx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.place {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: 33%;
+  height: 18%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  z-index: 1;
+}
+.place span {
+  display: block;
+  font-size: min(3.65cqw, 1.94cqh);
+  color: #fff0bf;
+  background: linear-gradient(#283958f7, #091129fa);
+  box-shadow:
+    0 2px 0 #160f1c,
+    0 0 0 2px #15172b,
+    inset 0 0 0 1px #594833;
+  text-shadow: 1px 1px #030515;
+  padding: 0.55cqh 2.6cqw;
+  border: 1.5px solid #ffd987;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.place span:before,
+.place span:after {
+  content: '◆';
+  font-size: 2cqw;
+  position: absolute;
+  left: -1cqw;
+  top: 28%;
+  color: #ffc459;
+}
+.place span:after {
+  left: auto;
+  right: -1cqw;
+}
+.place[data-ready='true'] span {
+  color: #ffdf87;
+  box-shadow:
+    0 0 0 2px #5d301c,
+    0 0 10px #ffca4d;
+}
+.place b {
+  position: absolute;
+  top: -1.4cqh;
+  right: -1.7cqw;
+  background: #b53721;
+  color: white;
+  font-size: 3cqw;
+  min-width: 4.5cqw;
+  border-radius: 6px;
+  border: 1px solid #ffdb83;
+}
+#tStrip {
+  border-block: 2px solid #ad854c;
+  font-size: 3.4cqw;
+}
+#tStrip button {
+  padding: 0 3cqw;
+}
+#town .supply,
+#town ~ dialog .supply {
+  width: min(9cqw, 4.8cqh);
+}
+#town:not([hidden]) ~ dialog {
+  max-height: 68%;
+  padding: 3.5cqw 4cqw 4cqw;
+  font-size: 3.8cqw;
+  box-shadow:
+    0 -15px 40px #040d21b8,
+    inset 0 0 0 2px #071228,
+    inset 0 0 0 3px #7e5c38;
+}
+#town:not([hidden]) ~ dialog h3 {
+  text-align: center;
+  margin-bottom: 1cqh;
+  color: #ffe5a9;
+  letter-spacing: 0.25cqw;
+}
+#town:not([hidden]) ~ dialog p {
+  margin: 1.2cqh 0;
+}
+#town:not([hidden]) ~ dialog button:disabled {
+  opacity: 0.65;
+}
+.trow {
+  border-top: 1px solid #465672;
+  padding: 1.15cqh 0;
+}
+.trow button {
+  font-size: 3.6cqw;
+  min-width: 23cqw;
+  white-space: nowrap;
+}
+.trow div {
+  flex: 1;
+}
+.trow small {
+  display: block;
+  line-height: 1.55;
+}
+.tprog {
+  height: 1.4cqh;
+  background: #060e20;
+  border: 1px solid #b39569;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.tprog div {
+  height: 100%;
+  background: linear-gradient(#a5ffd9, #17a1ae);
+}
+#town:not([hidden]) ~ #toast {
+  bottom: 81%;
+  font-size: 3.5cqw;
+}
+#town ~ dialog .tface {
+  height: min(11cqw, 6cqh);
+  width: auto;
+  image-rendering: pixelated;
+}
+#town:has(+ dialog[open]) .place {
+  pointer-events: none;
+}
+
+.trow .item {
+  flex: none;
+  width: min(12cqw, 6.4cqh);
+}
+.trow .rune {
+  flex: none;
+  width: min(11cqw, 6cqh);
+}
+#tHeader {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+}
+#tHeader strong {
+  text-align: center;
+}
+#tHeader button {
+  text-align: left;
+}
+#tWallet {
+  justify-content: end;
+  white-space: nowrap;
+}
+#tWallet div {
+  display: flex;
+  gap: 0.6cqw;
+  align-items: center;
+}
+#town:not([hidden]) ~ dialog .trow button {
+  min-height: 5.2cqh;
+}
+.place i.star {
+  position: absolute;
+  bottom: 97%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.7cqw;
+  color: #ffdd69;
+  text-shadow:
+    1px 1px 1px #180f0d,
+    -1px -1px #180f0d;
+  white-space: nowrap;
+  background: none;
+}
+#scene[data-region]:before,
+#scene[data-region]:after {
+  background-image: none;
+  background-size: 201% 201%;
+  background-position: var(--bx) var(--by);
+}
+#scene[data-region='3']:before,
+#scene[data-region='3']:after,
+#scene[data-region='4']:before,
+#scene[data-region='4']:after {
+  background-size: 201% 216%;
+  background-position: var(--bx) 99.9%;
+}
+#atlasButton {
+  position: absolute;
+  z-index: 3;
+  left: 2%;
+  top: 3%;
+  padding: 1cqh 2cqw;
+  font-size: 3.7cqw;
+  line-height: 1.1;
+  min-height: 6.8cqh;
+  color: #ffe2a1;
+}
+#stage.battle {
+  font-size: 3.3cqw;
+}
+#stage {
+  cursor: pointer;
+}

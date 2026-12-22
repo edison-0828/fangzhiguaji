@@ -1,0 +1,359 @@
+:root {
+  --sky: url(../assets/sky.svg);
+  --atlas: url(../assets/ornaments.svg);
+  --wing: url(../assets/wing.svg);
+  --c0: url(../assets/forest.svg);
+  --c1: url(../assets/mine.svg);
+  --c2: url(../assets/cemetery.svg);
+  --c3: url(../assets/lava.svg);
+}
+:root {
+  --corners: var(--c0) left top, var(--c1) right top, var(--c2) left bottom, var(--c3) right bottom;
+  --silk: repeating-linear-gradient(135deg, #6383bd09 0 1px, transparent 1px 4px);
+  --night:
+    linear-gradient(90deg, #09152b91, transparent 35% 65%, #09152b91),
+    var(--sky) center bottom/100% 100% no-repeat, linear-gradient(#0a1837, #284474 70%, #785982);
+  --steel: linear-gradient(#4d6689 0 7%, #30476b 7% 46%, #253957 46%, #192742 91%, #0d192e 91%);
+  --brass: linear-gradient(
+    #fff3a9 0 8%,
+    #ffdf78 8%,
+    #ffcb59 48%,
+    #ffbf45 48%,
+    #f3a43d 88%,
+    #d27c2b 88%
+  );
+}
+article {
+  background: radial-gradient(ellipse at 50% 86%, #203255, #061022 43%);
+}
+header,
+#rt,
+#pack > .flex:first-child,
+#sHead,
+#tHeader,
+#worldHead {
+  background: var(--night);
+  border-top: 1px solid #ba8645;
+  border-bottom: 2px solid #efbd68;
+  box-shadow:
+    inset 0 2px #070e23,
+    inset 0 -2px #683720,
+    0 2px #03091b;
+  text-shadow: 1px 2px #020617;
+}
+#rt strong,
+#pack h2,
+#sHead strong,
+#tHeader strong,
+#worldHead strong {
+  position: relative;
+  color: #ffe2a0;
+  letter-spacing: 0.25cqw;
+  text-shadow:
+    0 2px #592d25,
+    0 3px #020619,
+    1px 0 #402128,
+    -1px 0 #402128;
+}
+#pack h2 i.supply,
+#sHead .rune {
+  display: none;
+}
+:is(#rt, #sHead, #tHeader, #worldHead) > strong:before,
+:is(#rt, #sHead, #tHeader, #worldHead) > strong:after,
+#pack h2:before,
+#pack h2:after,
+#boss:before,
+#boss:after {
+  content: '';
+  position: absolute;
+  background: var(--wing) center/100% 100% no-repeat;
+  top: 50%;
+  translate: 0 -50%;
+  width: 11cqw;
+  height: 4.7cqw;
+  left: -12.4cqw;
+  pointer-events: none;
+}
+:is(#rt, #sHead, #tHeader, #worldHead) > strong:after,
+#pack h2:after,
+#boss:after {
+  left: auto;
+  right: -12.4cqw;
+  scale: -1 1;
+}
+#tHeader strong:before,
+#tHeader strong:after {
+  width: 6.5cqw;
+  height: 3cqw;
+  left: -7cqw;
+}
+#tHeader strong:after {
+  left: auto;
+  right: -7cqw;
+}
+#boss:before,
+#boss:after {
+  width: 14cqw;
+  height: 6cqw;
+  left: -15cqw;
+}
+#boss:after {
+  left: auto;
+  right: -15cqw;
+}
+#role,
+#pack,
+#school {
+  background: var(--silk), radial-gradient(ellipse at 50% 18%, #253f68, #0d1b35 53%, #070f24);
+}
+#props,
+#inspect,
+#sDetail,
+#loadout,
+#loot,
+dialog[open] {
+  background:
+    var(--corners), var(--silk), radial-gradient(ellipse at 50% 0, #233c64, #101e39 75%, #0a1329);
+  background-repeat: no-repeat;
+  background-size:
+    7cqw 7cqw,
+    7cqw 7cqw,
+    7cqw 7cqw,
+    7cqw 7cqw,
+    auto,
+    auto;
+  border-radius: 2px;
+  border: 1px solid #d5a35f;
+  box-shadow:
+    0 0 0 2px #030a19,
+    inset 0 0 0 2px #090f22,
+    inset 0 0 0 3px #806342,
+    0 4px 6px #03061480;
+}
+#loadout,
+#loot {
+  background:
+    var(--corners),
+    linear-gradient(90deg, #28315a3d, #08132c88),
+    var(--sky) center bottom,
+    linear-gradient(#111d42, #354a75 65%, #b5775a);
+  background-repeat: no-repeat;
+  background-size:
+    6cqw 6cqw,
+    6cqw 6cqw,
+    6cqw 6cqw,
+    6cqw 6cqw,
+    100% 100%,
+    100% 85%,
+    auto;
+  text-shadow: 1px 2px #03091e;
+}
+#loot > i {
+  filter: drop-shadow(0 0 6px #ffa12580);
+}
+#income div:first-child {
+  border-color: #cba27585;
+}
+#income small {
+  color: #dbe8ff;
+}
+#zonePanel,
+#tStrip,
+#summary {
+  background: var(--silk), linear-gradient(115deg, #20395d, #0e1d38 65%, #182c4c);
+  border-block: 2px solid #c99552;
+  box-shadow:
+    inset 0 2px #141326,
+    inset 0 -2px #141326;
+}
+button.frame,
+#plans button,
+#roads button:not(.gold) {
+  background: var(--steel);
+  border-radius: 2px;
+  border: 1px solid #829aba;
+  box-shadow:
+    inset 0 0 0 1px #132038,
+    0 0 0 1px #02091b,
+    0 2px #04091a;
+  text-shadow: 1px 1px #050e26;
+}
+button.gold,
+#boss.gold:not(.fighting),
+.node.focus span {
+  background: var(--brass);
+  border-radius: 2px;
+  border: 1px solid #ffea91;
+  box-shadow:
+    0 0 0 1px #7d471f,
+    0 0 0 2px #060d21,
+    inset 0 0 0 1px #aa622a,
+    inset 0 0 0 2px #fff1a1,
+    0 3px #47251c;
+  color: #451e15;
+  text-shadow: 0 1px #ffeba3;
+}
+#boss.gold.readyBoss:not(.fighting) {
+  box-shadow:
+    0 0 12px #ffb537a8,
+    0 0 0 1px #d47a29,
+    inset 0 0 0 2px #bf6829,
+    inset 0 0 0 3px #fff5ae;
+}
+#stage.frame,
+#atlasButton,
+.place span,
+.node:not(.locked, .focus) span {
+  border: 1px solid #ffd884;
+  border-radius: 2px;
+  background: linear-gradient(#3d5375, #192746 15%, #0e1832 88%, #060e23);
+  box-shadow:
+    0 0 0 2px #121022,
+    inset 0 0 0 1px #100c1b,
+    inset 0 0 0 2px #94693a,
+    0 3px 4px #05071499;
+  text-shadow: 1px 2px #060c1c;
+}
+#atlasButton {
+  padding: 0.4cqh 1.2cqw;
+  width: 14cqw;
+  font-size: min(3.35cqw, 1.9cqh);
+}
+#atlasButton:before {
+  content: '';
+  display: block;
+  margin: 0 auto 0.25cqh;
+  background: var(--atlas) center/contain no-repeat;
+  height: min(7.8cqw, 4cqh);
+  width: 9cqw;
+}
+#stage:before,
+#stage:after,
+.place span:before,
+.place span:after {
+  content: '';
+  width: 2.4cqw;
+  height: 2.4cqw;
+  rotate: 45deg;
+  background: linear-gradient(135deg, #bcffff, #2dcaff 45%, #1054af 46%, #052969);
+  box-shadow:
+    0 0 0 1px #643d23,
+    0 0 0 2px #ffd77a,
+    0 0 0 3px #231522;
+  left: -1.4cqw;
+  top: calc(50% - 1.2cqw);
+}
+#stage:after,
+.place span:after {
+  left: auto;
+  right: -1.4cqw;
+}
+.place span:before,
+.place span:after {
+  width: 1.6cqw;
+  height: 1.6cqw;
+  top: calc(50% - 0.8cqw);
+}
+#stats #life,
+#summary .bar b,
+#xp b {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 9.4%, #0b081e55 9.4% 10%),
+    linear-gradient(#ffb296 0 12%, #ff6053 12%, #ec3941 49%, #c52337 50%, #921433);
+}
+#summary .bar b,
+#xp b {
+  background-image: linear-gradient(#9afaff, #3daeff 41%, #1376ce 42%, #1b4399);
+}
+#stats .bar,
+#summary .bar {
+  box-shadow:
+    0 0 0 1px #020715,
+    inset 0 1px 3px #01061c;
+  border-radius: 0;
+}
+footer {
+  background: var(--silk), linear-gradient(#2d4363, #142540 42%, #0a152d);
+  border-top: 2px solid #deb36c;
+  box-shadow:
+    inset 0 2px #11142a,
+    inset 0 -2px #05091e,
+    0 -2px #080e1d;
+}
+footer button {
+  text-shadow: 1px 2px #050b1b;
+}
+footer button.sel {
+  background: radial-gradient(ellipse at 50% 0, #956338, #493342 48%, #19182c 88%);
+  box-shadow:
+    inset 0 3px #bb7433,
+    inset 1px 0 #8d603a,
+    inset -1px 0 #8d603a;
+}
+footer .sel:after {
+  width: 2cqw;
+  height: 2cqw;
+  background: linear-gradient(135deg, #fff, #89fbff 38%, #219def 40%, #184382);
+  box-shadow:
+    0 0 0 1px #714421,
+    0 0 0 2px #ffdb7b,
+    0 0 7px #fff1ba;
+}
+#props button.active,
+#cats button.chosen,
+#sTabs button.current {
+  background: linear-gradient(#523b3000, #bd75334a);
+  text-shadow: 0 1px #33191b;
+  position: relative;
+}
+#props button.active:after,
+#cats button.chosen:after,
+#sTabs button.current:after {
+  content: '';
+  position: absolute;
+  bottom: -0.95cqw;
+  left: calc(50% - 0.75cqw);
+  width: 1.5cqw;
+  height: 1.5cqw;
+  background: #ffe6a0;
+  rotate: 45deg;
+  box-shadow: 0 0 0 1px #b07039;
+}
+.item,
+.rune,
+#cells .cell .item,
+.side .item,
+#cells,
+.node span {
+  border-radius: 2px;
+}
+.item {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--q) 24%, #0a1027), #081128 68%);
+  box-shadow:
+    inset 0 0 0 1px #050d1e,
+    inset 0 0 9px color-mix(in srgb, var(--q) 42%, transparent),
+    0 0 0 2px #060c1d,
+    0 2px 5px #040718;
+}
+#cells .vacant {
+  background: linear-gradient(#060e22, #0c1830);
+  box-shadow: inset 1px 2px 3px #03091b;
+}
+dialog:not(:modal) > h3 {
+  background: var(--night);
+  padding-inline: 10cqw;
+  text-shadow: 0 2px #0a0c22;
+}
+dialog > .dismiss {
+  margin-right: -2cqw;
+  text-shadow: 0 2px #070e1e;
+}
+
+#track em {
+  font-size: 0;
+  display: block;
+  width: 4cqw;
+  height: 2.95cqw;
+  background: var(--crown) center/100% 100%;
+}

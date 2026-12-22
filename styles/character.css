@@ -1,0 +1,182 @@
+#role[hidden] {
+  display: none;
+}
+#rt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4cqw;
+  background: linear-gradient(#203454, #0d172d);
+  border-bottom: 2px solid #c8994e;
+  color: #ffe1a0;
+  font-size: 5cqw;
+  letter-spacing: 0.4cqw;
+}
+#rt button {
+  font-size: 4cqw;
+  height: 100%;
+  min-width: 11cqw;
+}
+#summary {
+  padding: 1cqh 5cqw;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 2cqw;
+}
+#summary strong {
+  font-size: 5.2cqw;
+  color: #ffcd62;
+  text-shadow: 0 0 9px #e3893466;
+}
+#summary .bar {
+  grid-column: 1/-1;
+  height: 1.9cqh;
+  background: #090f22;
+  font-size: 2.9cqw;
+  border-color: #786442;
+}
+#summary b {
+  background: linear-gradient(#64ecff, #116bcb);
+}
+#hall {
+  position: relative;
+  background: url(../assets/hall.png) center/100% 100%;
+  border-block: 2px solid #b58b50;
+  overflow: hidden;
+}
+#hero {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.side:last-child {
+  left: auto;
+  right: 3cqw;
+}
+.item {
+  border: 2px solid var(--q);
+  box-shadow:
+    0 0 0 2px #090e22,
+    0 2px 6px #050914,
+    inset 0 0 8px var(--q);
+  border-radius: 5px;
+  position: relative;
+  background: #101a30;
+  display: grid;
+  place-items: center;
+  width: min(16cqw, 8.8cqh);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+.item i {
+  width: 96%;
+  height: 96%;
+  background-image: url(../assets/gear.png);
+  background-size: 400% 400%;
+  border-radius: 4px;
+}
+.item span {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  color: #fff2c7;
+  font-size: min(3cqw, 1.7cqh);
+  background: #060f24d6;
+  text-align: center;
+  text-shadow: 1px 1px #000;
+}
+#props {
+  margin: 0.7cqh 2.6cqw 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 26% repeat(3, 1fr);
+  padding: 0 2cqw 1cqh;
+}
+#props button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2.8cqw;
+  font-size: 3.7cqw;
+  border-bottom: 1px solid #30405b;
+}
+#props button:nth-child(odd) {
+  border-right: 1px solid #30405b;
+}
+#props button:nth-child(-n + 2) {
+  justify-content: center;
+  color: #afbdd3;
+  font-size: 4cqw;
+}
+#props button.active {
+  background: linear-gradient(transparent, #a46b263f);
+  color: #ffd87b;
+  border-bottom: 2px solid #e8b758;
+}
+#props em {
+  font-style: normal;
+  color: #c0d2e6;
+}
+#props strong {
+  color: #fff2cf;
+  font-size: 4cqw;
+}
+#actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+}
+#actions button {
+  width: 43%;
+  height: 70%;
+  font-size: 4.4cqw;
+}
+#role ~ dialog {
+  box-shadow: 0 -12px 40px #0009;
+}
+dialog .row .item {
+  padding: 0;
+  width: min(12cqw, 6cqh);
+}
+dialog .row div.grow {
+  flex: 1;
+}
+dialog .row button:disabled {
+  opacity: 0.65;
+}
+dialog h3 {
+  padding-right: 6cqw;
+}
+#role:not([hidden]) ~ #toast {
+  bottom: 37%;
+}
+
+#hero {
+  pointer-events: none;
+}
+.side {
+  z-index: 2;
+}
+#role:not([hidden]) ~ #toast {
+  bottom: 76%;
+  font-size: 3.45cqw;
+  padding: 1cqh 3cqw;
+}
+#props em {
+  white-space: nowrap;
+}
+#props button:nth-child(n + 3) {
+  padding-inline: 2cqw;
+}

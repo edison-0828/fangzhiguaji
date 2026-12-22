@@ -1,0 +1,253 @@
+#pack {
+  position: absolute;
+  inset: 0 0 10%;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: 10% 7% 7% 46% 22% 8%;
+  padding: 0 3cqw 1cqh;
+  background: radial-gradient(ellipse at 50% 0, #263b61, #091429 60%);
+  font-size: 3.7cqw;
+}
+#pack[hidden] {
+  display: none;
+}
+#pack .flex,
+.pflex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+}
+#pack button {
+  min-height: 4.7cqh;
+}
+#pack h2 {
+  font-size: 5.2cqw;
+  letter-spacing: 0.3cqw;
+  color: #ffe2a8;
+}
+#pack small {
+  font-size: 3.2cqw;
+}
+i.supply {
+  display: inline-block;
+  background: url(../assets/supplies.png) no-repeat;
+  background-size: 300% 300%;
+  width: 100%;
+  aspect-ratio: 1;
+  vertical-align: middle;
+  border-radius: 5px;
+}
+#pack h2 i.supply {
+  width: min(14cqw, 7cqh);
+  margin-right: 2cqw;
+}
+#cats {
+  border-bottom: 2px solid #ab8044;
+}
+#cats button {
+  height: 100%;
+  flex: 1;
+  color: #becce3;
+}
+#cats button.chosen {
+  background: linear-gradient(#75522e55, #91602f99);
+  border: 1px solid #f2c16c;
+  border-bottom: 3px solid #ffe2a8;
+  color: #ffe8ac;
+  border-radius: 6px 6px 0 0;
+}
+#tools button {
+  color: #ffd48a;
+  font-size: 3.45cqw;
+  padding: 0 1cqw;
+}
+#tools {
+  padding: 0 1cqw;
+}
+#cells {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.7cqw;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a27c49 #0c152a;
+  padding: 1.6cqw 1.4cqw 2cqh;
+  touch-action: pan-y;
+}
+#cells * {
+  touch-action: pan-y;
+}
+.cell,
+.vacant {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.vacant {
+  border: 1px solid #344462;
+  background: #091327;
+  color: #293956;
+  box-shadow: inset 0 1px 5px #020613;
+  border-radius: 5px;
+}
+.cell .item {
+  width: 100%;
+  height: 100%;
+}
+.cell .supply {
+  width: 92%;
+}
+.cell.selected {
+  outline: 2px solid #fff7bc;
+  outline-offset: 1px;
+  box-shadow: 0 0 9px #ffd254;
+  border-radius: 5px;
+}
+.cell b,
+.cell em,
+.cell u {
+  position: absolute;
+  font-size: 2.8cqw;
+  font-style: normal;
+  text-decoration: none;
+  padding: 0.15cqw 0.6cqw;
+  line-height: 1.35;
+  background: #061124ed;
+  border-radius: 3px;
+  color: #97f8c4;
+  bottom: 0;
+  left: 0;
+}
+.cell em {
+  bottom: auto;
+  top: 0;
+  background: #be3c31;
+  color: white;
+}
+.cell u {
+  left: auto;
+  right: 0;
+  color: #ffe5ae;
+  font-size: 3.2cqw;
+}
+.cell .lock {
+  position: absolute;
+  width: 34%;
+  top: 0;
+  right: 0;
+}
+.cell.picked:after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #082139aa;
+  color: #a1ffd3;
+  font-size: 8cqw;
+  border: 2px solid #89efb2;
+  border-radius: 5px;
+}
+.cell.protected {
+  opacity: 0.55;
+}
+#inspect {
+  margin: 0.8cqh 0;
+  padding: 1.1cqh 3cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 0.25cqh;
+}
+#inspect button {
+  padding: 0.5cqh 2.6cqw;
+}
+#inspect .title {
+  font-size: 4.25cqw;
+}
+#inspect .line {
+  font-size: min(3.5cqw, 1.95cqh);
+  color: #cfdbef;
+}
+#commands button {
+  padding: 0 3.6cqw;
+  height: 80%;
+}
+#commands .gold {
+  min-width: 35%;
+}
+#pack ~ dialog {
+  max-height: 71%;
+}
+#pack:not([hidden]) ~ #toast {
+  bottom: 91%;
+  font-size: 3.45cqw;
+}
+#cells .emptymsg {
+  grid-column: 1/-1;
+  text-align: center;
+  color: #a9bbd2;
+  padding: 7cqh 0;
+}
+#pack button:disabled {
+  opacity: 0.6;
+}
+@media (max-aspect-ratio: 1/2) {
+  #cells {
+    gap: 2cqw;
+  }
+}
+
+#cells {
+  grid-auto-rows: max-content;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  row-gap: 2cqw;
+}
+#cells .item i.supply {
+  height: 92%;
+  background-size: 300% 300%;
+}
+#cells .item {
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.cell b {
+  bottom: 2%;
+  left: 2%;
+}
+#pack .cell u {
+  bottom: 1%;
+  right: 1%;
+}
+#pack .cell.selected {
+  box-shadow: 0 0 9px #ffd254;
+}
+#pack .cell.selected:before {
+  position: absolute;
+  inset: -3px;
+  content: '';
+  border: 2px solid #fff2a1;
+  z-index: 1;
+  border-radius: 7px;
+  pointer-events: none;
+}
+#inspect {
+  background: linear-gradient(117deg, #1e3253, #0b152b 70%);
+}
+#inspect .line {
+  padding-block: 0.45cqh;
+  border-block: 1px solid #354762;
+}
+#cells .item i {
+  width: 91%;
+  height: 91%;
+}
+#pack #cells .cell {
+  min-height: 0;
+}

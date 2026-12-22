@@ -1,0 +1,79 @@
+/* Town and overworld */
+#tHeader #tClock {
+  line-height: 1.3;
+}
+#tWallet {
+  font-size: 3.4cqw;
+}
+#town:not([hidden]) ~ dialog {
+  padding: 0 4cqw 2cqh;
+}
+#town:not([hidden]) ~ dialog h3 {
+  padding-inline: 10cqw;
+}
+#town:not([hidden]) ~ dialog .trow small {
+  font-size: min(3.5cqw, 2cqh);
+}
+.place span,
+.node span {
+  padding: 0.72cqh 2.8cqw;
+  font-size: min(3.8cqw, 2.1cqh);
+  line-height: 1.2;
+  letter-spacing: 0.05cqw;
+}
+.place b {
+  min-width: 5cqw;
+  top: -1.25cqh;
+  right: -2.1cqw;
+}
+.place .star {
+  pointer-events: none;
+}
+#tStrip {
+  font-size: 3.6cqw;
+}
+#tStrip button {
+  font-size: 3.7cqw;
+}
+#tReady small {
+  display: block;
+  font-size: 3.1cqw;
+}
+#zonePanel {
+  padding: 0.75cqh 4cqw;
+  gap: 0.15cqh;
+}
+#zonePanel #zoneInfo {
+  border-block: 1px solid #354762;
+  padding: 0.45cqh 0;
+  color: #cee0f4;
+}
+#zoneInfo .item {
+  width: min(10cqw, 5.8cqh);
+}
+#zoneTitle small,
+#departRow small {
+  font-size: min(3.55cqw, 1.95cqh);
+}
+#zoneTitle strong {
+  font-size: 4.2cqw;
+}
+#roads button.blocked:not(.gold) {
+  color: #92a2bc;
+  background: #0d1b31;
+  border-color: #465772;
+}
+#roads button.blocked.gold {
+  box-shadow: inset 0 0 0 1px #9b784e;
+  background: #4c422f;
+  color: #ffdf97;
+}
+#roads button {
+  min-height: 4.8cqh;
+}
+#zoneInfo {
+  font-size: min(3.5cqw, 1.92cqh);
+}
+#worldHead #charted {
+  font-size: 3.65cqw;
+}

@@ -1,0 +1,198 @@
+/* Adventure */
+article:not([data-page='2']):not([data-page='7']):not([data-page='6']) #scene {
+  visibility: hidden;
+}
+article:not([data-page='2']):not([data-page='7']):not([data-page='6']) #scene:before,
+article:not([data-page='2']):not([data-page='7']):not([data-page='6']) #scene:after {
+  animation-play-state: paused;
+}
+#lv {
+  color: #ffde91;
+  letter-spacing: 0.1cqw;
+}
+#portrait,
+#settings {
+  min-height: 6cqh;
+}
+#stats .bar {
+  border-color: #b89162;
+  height: 2.3cqh;
+}
+#stats #xp {
+  height: 0.8cqh;
+  border-color: #4f7999;
+}
+#wallet {
+  line-height: 1.48;
+}
+#atlasButton {
+  padding: 0.65cqh 2.4cqw;
+  background: linear-gradient(#1d3454, #0d1b32);
+  border-color: #e3ba72;
+  color: #ffdc8b;
+}
+#stage.frame {
+  background: linear-gradient(#1e3659f7, #09152ff7);
+  border-color: #edc77d;
+  color: var(--cream);
+  box-shadow:
+    inset 0 0 0 2px #0c162c,
+    inset 0 0 0 3px #735833,
+    0 2px 6px #05132980;
+}
+#track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.8cqw;
+  letter-spacing: 0;
+  margin: 0.25cqh auto 0;
+  height: 1.9cqh;
+}
+#track b {
+  position: relative;
+  display: inline-block;
+  width: 1.9cqw;
+  height: 1.9cqw;
+  rotate: 45deg;
+  background: #16213c;
+  border: 1px solid #d5ab6d;
+}
+#track b.done {
+  background: #ffdb72;
+  box-shadow: 0 0 6px #ffbd56;
+}
+#track em {
+  font-style: normal;
+  font-size: 3.3cqw;
+}
+#stage.battle {
+  font-size: min(3.55cqw, 2cqh);
+  letter-spacing: 0;
+}
+#auto,
+#speed {
+  height: min(15cqw, 8cqh);
+  font-size: 3.75cqw;
+  width: 13cqw;
+}
+#auto.on {
+  background: linear-gradient(#265549, #143330);
+  color: #cbffab;
+  border-color: #92dc92;
+  box-shadow:
+    inset 0 0 0 2px #143032,
+    0 0 8px #84ed7740;
+}
+#auto:before {
+  content: '';
+  border-radius: 50%;
+  display: inline-block;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  position: absolute;
+  top: 0.7cqh;
+  background: #8191b4;
+}
+#auto.on:before {
+  background: #acff80;
+  box-shadow: 0 0 5px #b1fd71;
+}
+#loot {
+  margin: 0.4cqh 3cqw;
+  padding: 0 2cqw;
+  justify-content: space-between;
+  background: radial-gradient(ellipse at 13% 100%, #453257, #162745 51%, #0b1732);
+}
+#loot > i {
+  width: min(28cqw, 14cqh) !important;
+  mix-blend-mode: lighten;
+}
+#income {
+  width: 53cqw;
+  line-height: 1.65;
+  font-size: 4.25cqw;
+}
+#income div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #495169;
+  padding-bottom: 0.25cqh;
+}
+.payout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 3.9cqw;
+  padding-top: 0.3cqh;
+}
+.payout b {
+  font-size: 3cqw;
+  color: #83ddff;
+}
+#boss.gold {
+  width: 70%;
+  font-size: 4.7cqw;
+  letter-spacing: 0.15cqw;
+}
+#boss.readyBoss {
+  box-shadow:
+    inset 0 0 0 2px #aa6522,
+    0 0 12px #fdd660aa;
+}
+#boss #king {
+  left: 4.5cqw;
+}
+#boss.fighting {
+  background: linear-gradient(#48384e, #292339);
+  color: #ffdec2;
+  border: 1px solid #e7a67f;
+  text-shadow: none;
+  box-shadow: inset 0 0 0 2px #20182b;
+}
+#live {
+  line-height: 1.75;
+}
+.note {
+  padding: 1.35cqh 3cqw;
+  background: #08142aa6;
+  border-left: 2px solid #cd9e60;
+  line-height: 1.7;
+  font-size: 3.55cqw;
+  color: #cbdaeb;
+  margin: 1cqh 0;
+}
+.sub {
+  display: block;
+}
+.up {
+  color: #9af3be;
+}
+.down {
+  color: #ff9980;
+}
+.summaryLine {
+  display: flex;
+  margin: 2cqh 0;
+  justify-content: space-around;
+  color: #bbcee6;
+  font-size: 3.4cqw;
+}
+.summaryLine span {
+  flex: 1;
+}
+.summaryLine span + span {
+  border-left: 1px solid #435370;
+}
+.summaryLine b {
+  display: block;
+  font-size: 4cqw;
+  color: #fff2d3;
+}
+.crest {
+  display: block;
+  width: min(24cqw, 12cqh);
+  margin: -1cqh auto 0;
+  image-rendering: pixelated;
+}

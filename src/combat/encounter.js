@@ -1,0 +1,134 @@
+import { toast, beep } from '../ui/feedback.js'
+import { repaint } from '../equipment/bag.js'
+import { drop, slotsUsed } from '../equipment/items.js'
+import { relicDrop } from '../world/rewards.js'
+import { pass, eff } from '../skills/model.js'
+import { quest, home } from '../camp/model.js'
+import { impact, defeated } from './impacts.js'
+import { area, regions, lord } from '../world/model.js'
+import { max } from '../character/stats.js'
+import { panel } from '../ui/pages.js'
+import { resultPanel } from '../ui/sheets.js'
+import { draw } from '../render/battle.js'
+import { save } from '../core/persistence.js'
+import { $, D } from '../ui/dom.js'
+import { runtime, encounter } from '../core/session.js'
+import { s } from '../core/save.js'
+import { updateScene, clearStage } from '../world/map.js'
+import { resetMotion } from './motion.js'
+import { grove } from '../render/bosses.js'
+let mobs = [],
+  result = null
+
+function spawn(b = false) {
+  grove.reset()
+  resetMotion()
+  updateScene()
+  mobs = (b ? [8] : [3, s.total % 4 ? 7 : 6]).map((k, i) => {
+    let m = Math.round((b ? 6200 : i ? 790 : 1570) * (1 + 0.18 * (s.stage - 1)))
+    return {
+      k,
+      b,
+      h: m,
+      m,
+      a: 1.8 + i * 0.95,
+      age: 0,
+      x: b ? 289 : i ? 531 : 444,
+      fire: 0,
+      burn: 0,
+      flash: -5,
+    }
+  })
+  runtime.e = mobs[0]
+  if (b) $('#scene').classList.add('kingFight')
+  runtime.hit = 0.65
+  runtime.shield = runtime.wait = encounter.dead = 0
+  encounter.elapsed = encounter.taken = 0
+  runtime.fx = []
+}
+function pop(v, x, y, c = '#ffe367') {
+  runtime.fx.push({ v, x, y, c, t: runtime.t, crit: String(v).endsWith('!') })
+}
+function finish(win, loot = '') {
+  result = {
+    win,
+    loot,
+    stage: s.stage,
+    percent: Math.ceil((runtime.e.h / runtime.e.m) * 100),
+    elapsed: encounter.elapsed.toFixed(1),
+    taken: encounter.taken,
+  }
+  if (win) clearStage()
+  save()
+  D.close()
+  grove.win()
+  draw()
+  showResult()
+}
+function showResult() {
+  resultPanel()
+}
+function continueFight(retry) {
+  result = null
+  panel(2)
+  s.hp = max()
+  spawn()
+  save()
+  if (retry) challenge()
+}
+function damage(n, c, m = runtime.e, kind = 'other') {
+  if (!m.h || runtime.wait || result) return
+  if (m.b && area() === 1 && m.age % 8 < 2) n = Math.round(n * 0.55)
+  m.h = Math.max(0, m.h - n)
+  m.flash = runtime.t
+  impact(m, n, c, kind)
+
+  if (m.h) return
+  m.down = runtime.t
+  let oldCount = s.bag.length
+  quest(m.b)
+  s.total++
+  s.kills++
+  s.bank += m.b ? 600 : 32 + s.stage * 6
+  s.ex += m.b ? 600 : 55 + s.stage * 5
+  s.hp = Math.min(max(), s.hp + 185 + (home.buddy === 1 ? 50 : 0) + (pass(12) ? eff(12) : 0))
+  if (m.b) {
+    let reward = relicDrop()
+    defeated(m, oldCount)
+    finish(true, reward)
+    return
+  }
+  s.count = Math.min(5, s.count + 1)
+  if (s.total % 7 == 0)
+    drop([5, 6, 2, 14, 15, 16, 17, 18, 0, 4, 9, 11, 7, 8][Math.floor(s.total / 7 - 1) % 14])
+  if (s.total % 5 === 0) {
+    let i = [0, 1, 4, 0, 3, 2, 5][(s.total / 5 - 1) % 7]
+    if (s.stock[i] || s.socket === i || slotsUsed() < s.capacity) {
+      s.stock[i]++
+      repaint()
+    }
+  }
+  defeated(m, oldCount)
+  let next = mobs.find((z) => z.h)
+  if (next) runtime.e = next
+  else runtime.wait = 0.78
+}
+function challenge() {
+  if (result || encounter.dead) return
+  if (runtime.e.b) {
+    spawn()
+    toast('已返回' + regions[area()])
+    return
+  }
+  if (s.count < 5) {
+    toast(lord() + ' · 再击败 ' + (5 - s.count) + ' 只怪物')
+    return
+  }
+  document.querySelectorAll('.bounty').forEach((el) => el.remove())
+  spawn(true)
+  s.hp = max()
+  runtime.cool.fill(0)
+  panel(2)
+  beep(125)
+}
+export { result, mobs, pop, damage, spawn, finish, challenge, continueFight }
